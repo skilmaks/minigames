@@ -1,0 +1,25 @@
+{
+  "name": "Speedster Run - Arjuna & Tiara",
+  "short_name": "Speedster Run",
+  "description": "Game endless runner 2D Arjuna & Tiara menghindari rintangan serta dikejar raket Mami!",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#090d16",
+  "theme_color": "#090d16",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='108' fill='%23090d16'/%3E%3Ccircle cx='256' cy='256' r='198' fill='%23dc2626' stroke='%23facc15' stroke-width='26'/%3E%3Cpath d='M288 102L166 278h90l-32 132 128-180h-90l26-128z' fill='%23facc15'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='108' fill='%23090d16'/%3E%3Ccircle cx='256' cy='256' r='198' fill='%23dc2626' stroke='%23facc15' stroke-width='26'/%3E%3Cpath d='M288 102L166 278h90l-32 132 128-180h-90l26-128z' fill='%23facc15'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

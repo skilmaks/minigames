@@ -1,0 +1,3676 @@
+<!DOCTYPE html>
+<html lang="id"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6ImU1MzJlZTE3NDhmMzVlYzA5NDhjNzI4ODgzMWYwYjZmZTU3OThhZWIiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwOTY5NzQzMDE3OTY0NDk2MDEzOSIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzRmMjBlNTdkNDEyY2Q2ODhfaW5kZXguaHRtbC03MDcifSwiZXhwIjoxNzk3MjM4MzM2LCJpYXQiOjE3OTcyMzQ3MzYsImFsZyI6IlJTMjU2In0.lAVD4nFJrWyTRoo7fpLfQGvbp6aMWhLd-5BzO445U5eFbgDsgztynJ5X2A5h_gY3JMWQ8OeYcXIizhL2LjFmGQkZMRtBaOQayiHO62-9iUAxd7QYoXPyHmXndutn4q82ZnMw9MTYkLUO_NyT1DkugHwk5u-xri_RcLawKkh6CS9xEmhqVRjB54_3vwiba5g9TZbyj-2eH2X34Zm0jJKaH358w3KBKgK4kU4w-Xvq0TxJIxTijBLSePh5h1UFJnfo5DnQeMkMmqb70zO4XwKE9boaxqQ4n_mP5zbcotTsJMppQhmrEVHpWx3P5o9NHrYh6OpJ3iZ4rLHEjpKKq8f5sw","c_4f20e57d412cd688_index.html-707")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3.5-flash-lite","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025","gemini-3-flash-preview","gemini-3.8-flash"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#090d16">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Speedster Run">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23090d16'/%3E%3Ccircle cx='96' cy='96' r='74' fill='%23dc2626' stroke='%23facc15' stroke-width='10'/%3E%3Cpath d='M108 38L62 104h34l-12 50 48-68H98l10-48z' fill='%23facc15'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23090d16'/%3E%3Ccircle cx='96' cy='96' r='74' fill='%23dc2626' stroke='%23facc15' stroke-width='10'/%3E%3Cpath d='M108 38L62 104h34l-12 50 48-68H98l10-48z' fill='%23facc15'/%3E%3C/svg%3E">
+    <title>Speedster Run - Arjuna &amp; Tiara Endless Runner</title>
+    <!-- Tailwind CSS untuk tata letak UI & overlay -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Bangers untuk gaya komik superhero & Inter untuk keterbacaan -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Bangers&amp;family=Inter:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #090d16;
+            font-family: 'Inter', sans-serif;
+            overscroll-behavior: none;
+        }
+
+        .font-comic {
+            font-family: 'Bangers', cursive;
+            letter-spacing: 0.06em;
+        }
+
+        #gameCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+        }
+
+        .btn-lightning {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            border: 3px solid #facc15;
+            box-shadow: 0 0 20px rgba(250, 204, 21, 0.5), inset 0 2px 4px rgba(255, 255, 255, 0.3);
+            transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+        }
+
+        .btn-lightning:hover {
+            transform: translateY(-2px) scale(1.03);
+            box-shadow: 0 0 28px rgba(250, 204, 21, 0.85), inset 0 2px 6px rgba(255, 255, 255, 0.5);
+            filter: brightness(1.1);
+        }
+
+        .btn-lightning:active {
+            transform: translateY(1px) scale(0.98);
+        }
+
+        .key-badge {
+            background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+            border: 1px solid #475569;
+            border-bottom: 3px solid #334155;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% {
+                text-shadow: 0 0 12px rgba(250, 204, 21, 0.8), 0 0 24px rgba(239, 68, 68, 0.7);
+            }
+            50% {
+                text-shadow: 0 0 22px rgba(250, 204, 21, 1), 0 0 40px rgba(239, 68, 68, 0.95);
+            }
+        }
+
+        .title-glow {
+            animation: pulseGlow 2s infinite ease-in-out;
+        }
+
+        .char-card {
+            transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+        }
+
+        .char-card.selected {
+            border-color: #facc15;
+            background: rgba(15, 23, 42, 0.92);
+            box-shadow: 0 0 24px rgba(250, 204, 21, 0.55);
+            transform: translateY(-2px) scale(1.02);
+        }
+    </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.pointer-events-auto{pointer-events:auto}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0px}.bottom-5{bottom:1.25rem}.left-0{left:0px}.right-2{right:0.5rem}.top-0{top:0px}.top-2{top:0.5rem}.z-10{z-index:10}.z-20{z-index:20}.mb-1{margin-bottom:0.25rem}.mb-1\.5{margin-bottom:0.375rem}.mb-3{margin-bottom:0.75rem}.mb-3\.5{margin-bottom:0.875rem}.mb-4{margin-bottom:1rem}.mt-0\.5{margin-top:0.125rem}.mt-3{margin-top:0.75rem}.inline-block{display:inline-block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-20{height:5rem}.h-24{height:6rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-full{height:100%}.h-screen{height:100vh}.w-20{width:5rem}.w-24{width:6rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-full{width:100%}.w-screen{width:100vw}.max-w-md{max-width:28rem}.flex-1{flex:1 1 0%}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-4{border-width:4px}.border-cyan-400{--tw-border-opacity:1;border-color:rgb(34 211 238 / var(--tw-border-opacity, 1))}.border-cyan-400\/80{border-color:rgb(34 211 238 / 0.8)}.border-emerald-400{--tw-border-opacity:1;border-color:rgb(52 211 153 / var(--tw-border-opacity, 1))}.border-emerald-500\/50{border-color:rgb(16 185 129 / 0.5)}.border-red-500\/60{border-color:rgb(239 68 68 / 0.6)}.border-red-500\/80{border-color:rgb(239 68 68 / 0.8)}.border-slate-600{--tw-border-opacity:1;border-color:rgb(71 85 105 / var(--tw-border-opacity, 1))}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.border-yellow-400{--tw-border-opacity:1;border-color:rgb(250 204 21 / var(--tw-border-opacity, 1))}.border-yellow-400\/60{border-color:rgb(250 204 21 / 0.6)}.border-yellow-400\/70{border-color:rgb(250 204 21 / 0.7)}.bg-cyan-950\/90{background-color:rgb(8 51 68 / 0.9)}.bg-emerald-950\/80{background-color:rgb(2 44 34 / 0.8)}.bg-emerald-950\/90{background-color:rgb(2 44 34 / 0.9)}.bg-red-900\/90{background-color:rgb(127 29 29 / 0.9)}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-slate-900\/80{background-color:rgb(15 23 42 / 0.8)}.bg-slate-900\/85{background-color:rgb(15 23 42 / 0.85)}.bg-slate-900\/90{background-color:rgb(15 23 42 / 0.9)}.bg-slate-900\/95{background-color:rgb(15 23 42 / 0.95)}.bg-slate-950\/80{background-color:rgb(2 6 23 / 0.8)}.bg-slate-950\/85{background-color:rgb(2 6 23 / 0.85)}.bg-yellow-400{--tw-bg-opacity:1;background-color:rgb(250 204 21 / var(--tw-bg-opacity, 1))}.bg-yellow-400\/20{background-color:rgb(250 204 21 / 0.2)}.p-2\.5{padding:0.625rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-8{padding-left:2rem;padding-right:2rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.text-center{text-align:center}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-none{line-height:1}.tracking-wide{letter-spacing:0.025em}.tracking-wider{letter-spacing:0.05em}.tracking-widest{letter-spacing:0.1em}.text-cyan-300{--tw-text-opacity:1;color:rgb(103 232 249 / var(--tw-text-opacity, 1))}.text-emerald-200{--tw-text-opacity:1;color:rgb(167 243 208 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-red-400{--tw-text-opacity:1;color:rgb(248 113 113 / var(--tw-text-opacity, 1))}.text-sky-400{--tw-text-opacity:1;color:rgb(56 189 248 / var(--tw-text-opacity, 1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-950{--tw-text-opacity:1;color:rgb(2 6 23 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-yellow-300{--tw-text-opacity:1;color:rgb(253 224 71 / var(--tw-text-opacity, 1))}.text-yellow-400{--tw-text-opacity:1;color:rgb(250 204 21 / var(--tw-text-opacity, 1))}.shadow-\[0_0_18px_rgba\(34\2c 211\2c 238\2c 0\.65\)\]{--tw-shadow:0 0 18px rgba(34,211,238,0.65);--tw-shadow-colored:0 0 18px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-\[0_0_20px_rgba\(250\2c 204\2c 21\2c 0\.45\)\]{--tw-shadow:0 0 20px rgba(250,204,21,0.45);--tw-shadow-colored:0 0 20px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-\[0_0_40px_rgba\(220\2c 38\2c 38\2c 0\.45\)\]{--tw-shadow:0 0 40px rgba(220,38,38,0.45);--tw-shadow-colored:0 0 40px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.hover\:bg-slate-700:hover{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.active\:bg-red-700:active{--tw-bg-opacity:1;background-color:rgb(185 28 28 / var(--tw-bg-opacity, 1))}@media (min-width: 640px){.sm\:h-24{height:6rem}.sm\:h-28{height:7rem}.sm\:h-6{height:1.5rem}.sm\:w-24{width:6rem}.sm\:w-28{width:7rem}.sm\:w-6{width:1.5rem}.sm\:w-auto{width:auto}.sm\:flex-none{flex:none}.sm\:flex-row{flex-direction:row}.sm\:gap-3{gap:0.75rem}.sm\:gap-4{gap:1rem}.sm\:p-3{padding:0.75rem}.sm\:p-3\.5{padding:0.875rem}.sm\:p-6{padding:1.5rem}.sm\:p-8{padding:2rem}.sm\:px-4{padding-left:1rem;padding-right:1rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:px-8{padding-left:2rem;padding-right:2rem}.sm\:py-2{padding-top:0.5rem;padding-bottom:0.5rem}.sm\:py-3{padding-top:0.75rem;padding-bottom:0.75rem}.sm\:py-4{padding-top:1rem;padding-bottom:1rem}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-5xl{font-size:3rem;line-height:1}.sm\:text-6xl{font-size:3.75rem;line-height:1}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}.sm\:text-xs{font-size:0.75rem;line-height:1rem}}@media (min-width: 768px){.md\:flex{display:flex}}</style></head>
+<body class="text-white relative w-screen h-screen overflow-hidden">
+
+    <!-- Kontainer Utama Game -->
+    <div id="gameContainer" class="relative w-full h-full flex items-center justify-center">
+        <!-- Kanvas Permainan 2D -->
+        <canvas id="gameCanvas" width="948" height="828"></canvas>
+
+        <!-- HUD Papan Skor & Jarak Saat Bermain -->
+        <div id="hud" class="hidden absolute top-0 left-0 w-full px-3 py-2.5 sm:px-6 sm:py-4 flex justify-between items-start pointer-events-none z-10 gap-2">
+            <!-- Papan Jarak, Rintangan & Rekor -->
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                <div class="bg-slate-900/85 backdrop-blur-md border-2 border-yellow-400/70 px-3 py-1.5 sm:px-4 sm:py-2 rounded-2xl shadow-lg">
+                    <div class="flex items-center gap-1.5">
+                        <span id="activeCharTag" class="text-[10px] sm:text-xs uppercase tracking-wider text-yellow-300 font-bold">Arjuna • Jarak</span>
+                    </div>
+                    <div id="distanceDisplay" class="font-comic text-xl sm:text-3xl text-white leading-none mt-0.5">0 m</div>
+                </div>
+                <div class="bg-slate-900/85 backdrop-blur-md border border-slate-700 px-3 py-1.5 sm:px-4 sm:py-2 rounded-2xl shadow-lg">
+                    <div class="text-[10px] sm:text-xs uppercase tracking-wider text-slate-400 font-bold">Rintangan</div>
+                    <div id="dodgedDisplay" class="font-comic text-xl sm:text-2xl text-cyan-300 leading-none mt-0.5">0</div>
+                </div>
+                <div class="bg-slate-900/85 backdrop-blur-md border border-slate-700 px-3 py-1.5 sm:px-4 sm:py-2 rounded-2xl shadow-lg">
+                    <div class="text-[10px] sm:text-xs uppercase tracking-wider text-slate-400 font-bold">Rekor</div>
+                    <div id="highScoreDisplay" class="font-comic text-xl sm:text-2xl text-yellow-400 leading-none mt-0.5">0 m</div>
+                </div>
+            </div>
+
+            <!-- Status Ramuan, Indikator Kecepatan & Tombol Suara -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div id="potionStatusBadge" class="hidden bg-cyan-950/90 border-2 border-cyan-400 px-3 py-1.5 rounded-2xl shadow-[0_0_18px_rgba(34,211,238,0.65)]">
+                    <div class="text-[10px] uppercase tracking-wider text-cyan-300 font-extrabold">⚡ KEBAL AKTIF</div>
+                    <div id="potionRemainingText" class="font-comic text-lg sm:text-xl text-white leading-none">100 m</div>
+                </div>
+                <div class="hidden md:flex flex-col items-end bg-slate-900/85 backdrop-blur-md border border-red-500/60 px-3 py-1.5 rounded-2xl">
+                    <span class="text-[10px] uppercase tracking-wider text-red-400 font-bold">Kecepatan</span>
+                    <span id="speedDisplay" class="font-comic text-lg text-yellow-300 leading-none">MACH 1.0</span>
+                </div>
+                <button id="muteBtn" aria-label="Toggle Suara" class="pointer-events-auto bg-slate-900/90 hover:bg-slate-800 border border-slate-600 p-2.5 sm:p-3 rounded-2xl shadow-lg transition cursor-pointer">
+                    <svg id="soundOnIcon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 sm:w-6 sm:h-6 text-yellow-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"></path>
+                    </svg>
+                    <svg id="soundOffIcon" xmlns="http://www.w3.org/2000/svg" class="hidden w-5 h-5 sm:w-6 sm:h-6 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Layar Awal (Start Screen) dengan Pilihan Karakter Arjuna & Tiara -->
+        <div id="startScreen" class="absolute inset-0 bg-slate-950/80 backdrop-blur-md flex flex-col items-center justify-center p-4 sm:p-6 z-20 text-center overflow-y-auto">
+            <div class="inline-block bg-yellow-400/20 border border-yellow-400/60 text-yellow-300 text-[10px] sm:text-xs font-bold px-3 py-1 rounded-full uppercase tracking-widest mb-1.5">
+                Endless Runner 2D • Pilih Karakter
+            </div>
+            <h1 class="font-comic text-4xl sm:text-6xl text-yellow-400 title-glow mb-1 leading-none">SPEEDSTER RUN</h1>
+            <p class="text-slate-300 text-xs sm:text-sm max-w-md mb-3">
+                Pilih pelari favoritmu! Ambil <span class="text-cyan-300 font-bold">Ramuan Speed Force</span> agar berkedip kebal rintangan dan melesat <span class="text-yellow-300 font-bold">100 meter</span>!
+            </p>
+
+            <!-- Kartu Pilihan Karakter (Dengan Pratinjau Kanvas Langsung) -->
+            <div class="grid grid-cols-2 gap-3 sm:gap-4 max-w-md w-full mb-3.5">
+                <!-- Pilihan 1: Arjuna -->
+                <button type="button" id="selectArjunaBtn" class="char-card selected bg-slate-900/80 border-2 border-slate-700 p-2.5 sm:p-3.5 rounded-2xl flex flex-col items-center cursor-pointer relative">
+                    <span id="badgeArjuna" class="absolute top-2 right-2 bg-yellow-400 text-slate-950 text-[10px] font-extrabold px-2 py-0.5 rounded-full">DIPILIH</span>
+                    <canvas id="previewArjuna" width="120" height="120" class="w-24 h-24 sm:w-28 sm:h-28 mb-1"></canvas>
+                    <span class="font-comic text-2xl text-red-400 tracking-wide">ARJUNA</span>
+                    <span class="text-[11px] text-slate-300">Kaus Merah • Jogger Hitam</span>
+                </button>
+
+                <!-- Pilihan 2: Tiara -->
+                <button type="button" id="selectTiaraBtn" class="char-card bg-slate-900/80 border-2 border-slate-700 p-2.5 sm:p-3.5 rounded-2xl flex flex-col items-center cursor-pointer relative">
+                    <span id="badgeTiara" class="hidden absolute top-2 right-2 bg-yellow-400 text-slate-950 text-[10px] font-extrabold px-2 py-0.5 rounded-full">DIPILIH</span>
+                    <canvas id="previewTiara" width="120" height="120" class="w-24 h-24 sm:w-28 sm:h-28 mb-1"></canvas>
+                    <span class="font-comic text-2xl text-sky-400 tracking-wide">TIARA</span>
+                    <span class="text-[11px] text-slate-300">Kaus Hitam • Jeans Biru</span>
+                </button>
+            </div>
+
+            <!-- Panduan Tombol Panah & Gestur Sentuh -->
+            <div class="grid grid-cols-2 gap-2.5 max-w-md w-full mb-4 text-xs">
+                <div class="bg-slate-900/90 border border-slate-700 p-2.5 rounded-2xl flex flex-col items-center">
+                    <span class="key-badge px-2.5 py-0.5 rounded-lg font-bold text-yellow-400 mb-1">▲ / Usap Atas</span>
+                    <span class="font-semibold text-white">Lompat (2x Double Jump)</span>
+                </div>
+                <div class="bg-slate-900/90 border border-slate-700 p-2.5 rounded-2xl flex flex-col items-center">
+                    <span class="key-badge px-2.5 py-0.5 rounded-lg font-bold text-yellow-400 mb-1">▼ / Usap Bawah</span>
+                    <span class="font-semibold text-white">Slide Kilat</span>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center gap-2.5 w-full max-w-md justify-center">
+                <button id="startBtn" class="btn-lightning w-full sm:w-auto font-comic text-2xl sm:text-3xl text-yellow-300 px-8 py-2.5 sm:py-3 rounded-2xl cursor-pointer">
+                    MULAI BERLARI ⚡
+                </button>
+                <div class="flex items-center gap-2 w-full sm:w-auto justify-center">
+                    <button id="downloadPwaBtn" type="button" class="flex-1 sm:flex-none bg-slate-800 hover:bg-slate-700 border-2 border-cyan-400/80 text-cyan-300 font-bold text-xs sm:text-sm px-4 py-3.5 rounded-2xl shadow-lg transition cursor-pointer flex items-center justify-center gap-1.5">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"></path>
+                        </svg>
+                        UNDUH PWA GITHUB
+                    </button>
+                    <button id="copyHtmlBtn" type="button" class="flex-1 sm:flex-none bg-slate-800 hover:bg-slate-700 border-2 border-yellow-400/70 text-yellow-300 font-bold text-xs sm:text-sm px-4 py-3.5 rounded-2xl shadow-lg transition cursor-pointer flex items-center justify-center gap-1.5">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                        </svg>
+                        SALIN KODE
+                    </button>
+                </div>
+            </div>
+            <div id="downloadToast" class="hidden mt-3 bg-emerald-950/90 border border-emerald-400 text-emerald-200 text-xs font-semibold px-4 py-2 rounded-xl shadow-lg max-w-md">
+                Paket PWA (index.html, manifest.json, sw.js) siap untuk GitHub Pages!
+            </div>
+        </div>
+
+        <!-- Layar Game Over -->
+        <div id="gameOverScreen" class="hidden absolute inset-0 bg-slate-950/85 backdrop-blur-md flex flex-col items-center justify-center p-4 sm:p-6 z-20 text-center overflow-y-auto">
+            <div class="bg-slate-900/95 border-2 border-red-500/80 rounded-3xl p-5 sm:p-8 max-w-md w-full shadow-[0_0_40px_rgba(220,38,38,0.45)]">
+                <div id="gameOverRunnerLabel" class="text-red-400 font-bold uppercase tracking-widest text-xs mb-1">Arjuna Menabrak &amp; Kena Raket Mami!</div>
+                <h2 class="font-comic text-4xl sm:text-5xl text-yellow-400 mb-4">GAME OVER</h2>
+
+                <div class="grid grid-cols-3 gap-2.5 mb-4">
+                    <div class="bg-slate-950/80 border border-slate-800 p-2.5 rounded-2xl">
+                        <div class="text-[10px] sm:text-xs text-slate-400 uppercase font-semibold">Jarak</div>
+                        <div id="finalDistance" class="font-comic text-xl sm:text-2xl text-white mt-0.5">0 m</div>
+                    </div>
+                    <div class="bg-slate-950/80 border border-slate-800 p-2.5 rounded-2xl">
+                        <div class="text-[10px] sm:text-xs text-slate-400 uppercase font-semibold">Rintangan</div>
+                        <div id="finalDodged" class="font-comic text-xl sm:text-2xl text-cyan-300 mt-0.5">0</div>
+                    </div>
+                    <div class="bg-slate-950/80 border border-slate-800 p-2.5 rounded-2xl">
+                        <div class="text-[10px] sm:text-xs text-slate-400 uppercase font-semibold">Rekor</div>
+                        <div id="finalHighScore" class="font-comic text-xl sm:text-2xl text-yellow-400 mt-0.5">0 m</div>
+                    </div>
+                </div>
+
+                <p id="newRecordBadge" class="hidden text-xs font-bold text-emerald-400 bg-emerald-950/80 border border-emerald-500/50 py-1.5 px-3 rounded-xl mb-4">
+                    🎉 REKOR JARAK TERJAUH BARU!
+                </p>
+
+                <div class="flex flex-col sm:flex-row gap-2.5">
+                    <button id="changeCharBtn" class="w-full sm:w-auto px-4 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 font-bold text-xs sm:text-sm text-slate-200 cursor-pointer transition">
+                        GANTI KARAKTER
+                    </button>
+                    <button id="restartBtn" class="btn-lightning flex-1 font-comic text-2xl sm:text-3xl text-yellow-300 py-2.5 rounded-2xl cursor-pointer">
+                        LARI LAGI ⚡
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Kontrol Sentuh Smartphone & Tablet: Sebelah Kiri Arrow Atas, Sebelah Kanan Arrow Bawah -->
+        <div id="touchControls" class="hidden fixed bottom-5 left-0 w-full px-5 sm:px-8 flex justify-between items-end z-20 pointer-events-none select-none">
+            <div class="pointer-events-auto">
+                <button id="touchUp" type="button" aria-label="Lompat Atas" class="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-red-900/90 border-4 border-yellow-400 text-yellow-300 text-3xl sm:text-4xl font-bold shadow-[0_0_20px_rgba(250,204,21,0.45)] active:bg-red-700 active:scale-95 transition flex items-center justify-center">▲</button>
+            </div>
+            <div class="pointer-events-auto">
+                <button id="touchDown" type="button" aria-label="Slide Bawah" class="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-red-900/90 border-4 border-yellow-400 text-yellow-300 text-3xl sm:text-4xl font-bold shadow-[0_0_20px_rgba(250,204,21,0.45)] active:bg-red-700 active:scale-95 transition flex items-center justify-center">▼</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * SPEEDSTER RUN 2D - ENDLESS RUNNER
+         * Ilustrasi 2D detail bergaya kartun Pixar/Disney untuk Arjuna, Tiara & Mami
+         */
+
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Elemen UI
+        const hud = document.getElementById('hud');
+        const startScreen = document.getElementById('startScreen');
+        const gameOverScreen = document.getElementById('gameOverScreen');
+        const touchControls = document.getElementById('touchControls');
+
+        const distanceDisplay = document.getElementById('distanceDisplay');
+        const dodgedDisplay = document.getElementById('dodgedDisplay');
+        const highScoreDisplay = document.getElementById('highScoreDisplay');
+        const speedDisplay = document.getElementById('speedDisplay');
+        const activeCharTag = document.getElementById('activeCharTag');
+
+        const potionStatusBadge = document.getElementById('potionStatusBadge');
+        const potionRemainingText = document.getElementById('potionRemainingText');
+
+        const gameOverRunnerLabel = document.getElementById('gameOverRunnerLabel');
+        const finalDistance = document.getElementById('finalDistance');
+        const finalDodged = document.getElementById('finalDodged');
+        const finalHighScore = document.getElementById('finalHighScore');
+        const newRecordBadge = document.getElementById('newRecordBadge');
+
+        const selectArjunaBtn = document.getElementById('selectArjunaBtn');
+        const selectTiaraBtn = document.getElementById('selectTiaraBtn');
+        const badgeArjuna = document.getElementById('badgeArjuna');
+        const badgeTiara = document.getElementById('badgeTiara');
+
+        const startBtn = document.getElementById('startBtn');
+        const downloadPwaBtn = document.getElementById('downloadPwaBtn');
+        const copyHtmlBtn = document.getElementById('copyHtmlBtn');
+        const downloadToast = document.getElementById('downloadToast');
+        const restartBtn = document.getElementById('restartBtn');
+        const changeCharBtn = document.getElementById('changeCharBtn');
+        const muteBtn = document.getElementById('muteBtn');
+        const soundOnIcon = document.getElementById('soundOnIcon');
+        const soundOffIcon = document.getElementById('soundOffIcon');
+
+        // --- VARIABEL STATUS GAME ---
+        let gameState = 'START';
+        let selectedCharacter = 'ARJUNA';
+        let distanceMeters = 0;
+        let obstaclesDodged = 0;
+        let highScoreMeters = parseInt(localStorage.getItem('speedster_high_distance') || '0', 10);
+        highScoreDisplay.textContent = `${highScoreMeters} m`;
+
+        let baseSpeed = 480;
+        let gameSpeed = 480;
+        let lastTime = 0;
+        let spawnTimer = 0;
+        let groundY = 0;
+        let screenShake = 0;
+        let viewScale = 1;
+        let worldWidth = 0;
+        let worldHeight = 0;
+
+        // Ramuan Kebal 100 meter
+        let isInvincibleBoost = false;
+        let boostMetersRemaining = 0;
+        let postBoostGraceTimer = 0;
+        let nextPotionSpawnAt = 75;
+
+        // Input hanya panah atas & bawah
+        const keys = {
+            ArrowUp: false,
+            ArrowDown: false
+        };
+
+        // Latar Belakang Parallax
+        let stars = [];
+        let farBuildings = [];
+        let nearBuildings = [];
+        let roadLines = [];
+
+        // Entitas Permainan
+        let obstacles = [];
+        let potions = [];
+        let lightningTrails = [];
+        let particles = [];
+        let floatingTexts = [];
+
+        // Cutscene Mami dengan Raket
+        const mamiCutscene = {
+            active: false,
+            phase: 'RUN_IN', // RUN_IN -> BONKING -> DONE
+            x: -140,
+            runCycle: 0,
+            swingTimer: 0,
+            bonkCount: 0,
+            maxBonks: 4,
+            squashFactor: 1
+        };
+
+        // --- SISTEM AUDIO WEB AUDIO API ---
+        class SoundEffects {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) {
+                        this.ctx = new AudioCtx();
+                    }
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            toggleMute() {
+                this.muted = !this.muted;
+                soundOnIcon.classList.toggle('hidden', this.muted);
+                soundOffIcon.classList.toggle('hidden', !this.muted);
+            }
+
+            playJump(isDouble = false) {
+                if (this.muted || !this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(isDouble ? 360 : 240, now);
+                osc.frequency.exponentialRampToValueAtTime(isDouble ? 780 : 540, now + 0.14);
+                gain.gain.setValueAtTime(0.16, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.15);
+            }
+
+            playSlide() {
+                if (this.muted || !this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(300, now);
+                osc.frequency.exponentialRampToValueAtTime(95, now + 0.16);
+                gain.gain.setValueAtTime(0.11, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.17);
+            }
+
+            playPotion() {
+                if (this.muted || !this.ctx) return;
+                const now = this.ctx.currentTime;
+                [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now + i * 0.05);
+                    gain.gain.setValueAtTime(0.14, now + i * 0.05);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.05 + 0.18);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + i * 0.05);
+                    osc.stop(now + i * 0.05 + 0.18);
+                });
+            }
+
+            playSmash() {
+                if (this.muted || !this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(220, now);
+                osc.frequency.exponentialRampToValueAtTime(60, now + 0.16);
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.17);
+            }
+
+            playCrash() {
+                if (this.muted || !this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(160, now);
+                osc.frequency.exponentialRampToValueAtTime(38, now + 0.35);
+                gain.gain.setValueAtTime(0.24, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.36);
+            }
+
+            playRacketBonk(pitchOffset = 0) {
+                if (this.muted || !this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(440 + pitchOffset, now);
+                osc.frequency.exponentialRampToValueAtTime(135, now + 0.14);
+                gain.gain.setValueAtTime(0.24, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.15);
+            }
+        }
+
+        const sfx = new SoundEffects();
+
+        // --- FUNGSI BANTU GAMBAR ILUSTRASI 2D BERGAYA KARTUN HALUS ---
+        function drawCapsuleLimb(c, x1, y1, x2, y2, r1, r2, fillStyle, outlineColor = 'rgba(28, 18, 12, 0.35)') {
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const len = Math.hypot(dx, dy) || 1;
+            const angle = Math.atan2(dy, dx);
+
+            c.save();
+            c.translate(x1, y1);
+            c.rotate(angle);
+
+            c.beginPath();
+            c.arc(0, 0, r1, Math.PI * 0.5, Math.PI * 1.5);
+            c.arc(len, 0, r2, -Math.PI * 0.5, Math.PI * 0.5);
+            c.closePath();
+
+            c.fillStyle = fillStyle;
+            c.fill();
+            c.lineWidth = 1.6;
+            c.strokeStyle = outlineColor;
+            c.stroke();
+            c.restore();
+        }
+
+        function drawFist(c, x, y, r, skinGrad) {
+            c.save();
+            c.translate(x, y);
+            c.fillStyle = skinGrad;
+            c.beginPath();
+            c.arc(0, 0, r, 0, Math.PI * 2);
+            c.fill();
+            c.lineWidth = 1.5;
+            c.strokeStyle = 'rgba(60, 30, 18, 0.4)';
+            c.stroke();
+
+            // Garis jari mengepal
+            c.beginPath();
+            c.arc(1, 1, r * 0.58, -0.3, Math.PI * 0.9);
+            c.strokeStyle = 'rgba(130, 68, 42, 0.55)';
+            c.lineWidth = 1.2;
+            c.stroke();
+            c.restore();
+        }
+
+        // --- GAMBAR DETAIL KARAKTER 2D: ARJUNA (SESUAI GAMBAR 1) ---
+        function drawArjunaArtwork(c, options = {}) {
+            const {
+                runPhase = 0,
+                isGrounded = true,
+                isSliding = false,
+                isSittingBonked = false,
+                squash = 1
+            } = options;
+
+            c.save();
+            if (squash !== 1) {
+                c.scale(1 + (1 - squash) * 0.35, squash);
+            }
+
+            // Palet warna & gradasi kulit 2.5D halus sesuai ilustrasi Arjuna
+            const skinLight = '#f6bea0';
+            const skinMid = '#e39e7c';
+            const skinShadow = '#c57c5a';
+            const skinGrad = c.createLinearGradient(-15, -60, 20, 10);
+            skinGrad.addColorStop(0, skinLight);
+            skinGrad.addColorStop(0.55, skinMid);
+            skinGrad.addColorStop(1, skinShadow);
+
+            const shirtGrad = c.createLinearGradient(-20, -45, 22, -10);
+            shirtGrad.addColorStop(0, '#f43f3f');
+            shirtGrad.addColorStop(0.55, '#dc2626');
+            shirtGrad.addColorStop(1, '#991b1b');
+
+            const pantsGrad = c.createLinearGradient(-18, -10, 18, 30);
+            pantsGrad.addColorStop(0, '#374151');
+            pantsGrad.addColorStop(0.5, '#1f2937');
+            pantsGrad.addColorStop(1, '#111827');
+
+            if (isSliding) {
+                c.translate(0, -16);
+                c.rotate(-Math.PI * 0.42);
+            } else if (isSittingBonked) {
+                c.translate(0, -14);
+                c.rotate(0.22);
+            } else {
+                const bounce = isGrounded ? Math.abs(Math.cos(runPhase)) * 5.5 : 2;
+                c.translate(0, -44 - bounce);
+                c.rotate(0.14); // Condong berlari ke kanan
+            }
+
+            const swing = isSittingBonked ? 0 : (isGrounded ? Math.sin(runPhase) : 0.78);
+
+            // Fungsi sepatu sneakers Arjuna (Merah - Hitam - Putih seperti Nike Air Jordan)
+            const drawArjunaSneaker = (sx, sy, angle) => {
+                c.save();
+                c.translate(sx, sy);
+                c.rotate(angle);
+
+                // Sol putih tebal
+                c.fillStyle = '#f8fafc';
+                c.beginPath();
+                c.roundRect(-11, 2, 27, 6.5, 3);
+                c.fill();
+                c.strokeStyle = '#1e293b';
+                c.lineWidth = 1.4;
+                c.stroke();
+
+                // Bagian bawah hitam
+                c.fillStyle = '#111827';
+                c.beginPath();
+                c.moveTo(-10, 2);
+                c.lineTo(15, 2);
+                c.quadraticCurveTo(16, -4, 9, -5);
+                c.lineTo(-10, -5);
+                c.closePath();
+                c.fill();
+
+                // Panel atas merah
+                c.fillStyle = '#dc2626';
+                c.beginPath();
+                c.moveTo(-10, -4);
+                c.lineTo(4, -5);
+                c.lineTo(1, -12);
+                c.lineTo(-10, -11);
+                c.closePath();
+                c.fill();
+
+                // Panel samping putih & swoosh hitam
+                c.fillStyle = '#ffffff';
+                c.beginPath();
+                c.moveTo(-4, 1);
+                c.lineTo(7, 1);
+                c.lineTo(5, -5);
+                c.lineTo(-4, -5);
+                c.closePath();
+                c.fill();
+
+                c.strokeStyle = '#111827';
+                c.lineWidth = 2;
+                c.beginPath();
+                c.moveTo(-3, -2);
+                c.quadraticCurveTo(1, 0, 7, -3.5);
+                c.stroke();
+
+                // Tali sepatu putih
+                c.strokeStyle = '#f8fafc';
+                c.lineWidth = 1.5;
+                c.beginPath();
+                c.moveTo(2, -7);
+                c.lineTo(6, -6);
+                c.moveTo(4, -5);
+                c.lineTo(8, -4);
+                c.stroke();
+
+                c.restore();
+            };
+
+            // 1. LENGAN BELAKANG (Kiri)
+            const backArmAngle = isSittingBonked ? -1.8 : -swing * 0.95;
+            c.save();
+            c.translate(-4, -36);
+            c.rotate(backArmAngle);
+            drawCapsuleLimb(c, 0, 0, -4, 14, 6.5, 5.5, skinShadow);
+            drawCapsuleLimb(c, -4, 14, 8, 22, 5.5, 4.8, skinMid);
+            drawFist(c, 10, 22, 5.8, skinMid);
+            // Lengan kaus pendek merah
+            drawCapsuleLimb(c, 0, -1, -2, 9, 8.2, 7.6, '#991b1b');
+            c.restore();
+
+            // 2. KAKI BELAKANG (Kiri)
+            c.save();
+            c.translate(-4, -2);
+            if (isSittingBonked) {
+                drawCapsuleLimb(c, 0, 0, 18, 12, 8, 6.8, '#111827');
+                drawArjunaSneaker(22, 13, 0.2);
+            } else {
+                const hipA = -swing * 0.92;
+                const kneeA = Math.max(0.15, swing * 1.15);
+                c.rotate(hipA);
+                drawCapsuleLimb(c, 0, 0, 0, 19, 8.2, 6.8, '#111827');
+                c.translate(0, 19);
+                c.rotate(kneeA);
+                drawCapsuleLimb(c, 0, 0, 0, 18, 6.6, 5.5, '#111827');
+                // Manset jogger
+                c.fillStyle = '#090d16';
+                c.fillRect(-5.5, 15, 11, 4);
+                drawArjunaSneaker(2, 20, -0.15);
+            }
+            c.restore();
+
+            // 3. BADAN & KAUS MERAH BERMOTIF KARAKTER (Sesuai Gambar 1)
+            c.save();
+            c.beginPath();
+            c.moveTo(-13, -43);
+            c.quadraticCurveTo(0, -46, 13, -42);
+            c.lineTo(15, -3);
+            c.quadraticCurveTo(0, 1, -14, -3);
+            c.closePath();
+            c.fillStyle = shirtGrad;
+            c.fill();
+            c.lineWidth = 1.6;
+            c.strokeStyle = '#7f1d1d';
+            c.stroke();
+
+            // Motif ilustrasi anak anjing kartun di dada kaus merah Arjuna
+            c.save();
+            c.translate(4, -22);
+            // Kepala anjing cokelat
+            c.fillStyle = '#9a5b25';
+            c.beginPath();
+            c.arc(0, 0, 7.5, 0, Math.PI * 2);
+            c.fill();
+            // Moncong krem
+            c.fillStyle = '#fde68a';
+            c.beginPath();
+            c.ellipse(2, 3, 5, 3.8, 0, 0, Math.PI * 2);
+            c.fill();
+            // Topi polisi biru di motif kaus
+            c.fillStyle = '#1d4ed8';
+            c.beginPath();
+            c.roundRect(-7, -9, 14, 5, 2);
+            c.fill();
+            c.fillStyle = '#facc15';
+            c.beginPath();
+            c.arc(1, -6.5, 1.8, 0, Math.PI * 2);
+            c.fill();
+            // Mata & hidung motif
+            c.fillStyle = '#111827';
+            c.beginPath();
+            c.arc(3, -1, 1.3, 0, Math.PI * 2);
+            c.arc(5.5, 2, 1.4, 0, Math.PI * 2);
+            c.fill();
+            // Karakter putih kecil di sebelahnya
+            c.fillStyle = '#f8fafc';
+            c.beginPath();
+            c.arc(8.5, 3, 4.2, 0, Math.PI * 2);
+            c.fill();
+            c.restore();
+            c.restore();
+
+            // 4. KAKI DEPAN (Kanan)
+            c.save();
+            c.translate(3, -2);
+            if (isSittingBonked) {
+                drawCapsuleLimb(c, 0, 0, 22, 14, 8.5, 7, pantsGrad);
+                drawArjunaSneaker(26, 15, 0.35);
+            } else {
+                const hipB = swing * 0.92;
+                const kneeB = Math.max(0.15, -swing * 1.15);
+                c.rotate(hipB);
+                drawCapsuleLimb(c, 0, 0, 0, 19, 8.5, 7, pantsGrad);
+                // Saku celana
+                c.strokeStyle = '#6b7280';
+                c.lineWidth = 1.4;
+                c.beginPath();
+                c.arc(3, 5, 5, 0.2, Math.PI * 0.8);
+                c.stroke();
+
+                c.translate(0, 19);
+                c.rotate(kneeB);
+                drawCapsuleLimb(c, 0, 0, 0, 18, 6.8, 5.6, pantsGrad);
+                // Manset jogger
+                c.fillStyle = '#111827';
+                c.fillRect(-5.8, 15, 11.6, 4);
+                drawArjunaSneaker(2, 20, -0.05);
+            }
+            c.restore();
+
+            // 5. LENGAN DEPAN (Kanan)
+            const frontArmAngle = isSittingBonked ? -2.2 : swing * 0.95;
+            c.save();
+            c.translate(2, -36);
+            c.rotate(frontArmAngle);
+            drawCapsuleLimb(c, 0, 0, -5, 14, 6.8, 5.8, skinGrad);
+            drawCapsuleLimb(c, -5, 14, 10, 21, 5.8, 5, skinGrad);
+            drawFist(c, 12, 21, 6.2, skinGrad);
+            // Lengan kaus pendek merah
+            drawCapsuleLimb(c, 0, -1, -3, 9, 8.8, 8.2, shirtGrad);
+            c.restore();
+
+            // 6. LEHER & KEPALA KARTUN DETAIL ARJUNA (Sesuai Gambar 1)
+            c.save();
+            c.translate(2, -45);
+            if (isSittingBonked) {
+                c.rotate(0.28);
+            }
+
+            // Leher
+            c.fillStyle = skinMid;
+            c.fillRect(-5, -7, 10, 9);
+
+            // Kepala bulat 3/4 menghadap kanan
+            c.translate(2, -23);
+            c.beginPath();
+            c.arc(0, 0, 21.5, 0, Math.PI * 2);
+            c.fillStyle = skinGrad;
+            c.fill();
+            c.lineWidth = 1.6;
+            c.strokeStyle = 'rgba(92, 48, 28, 0.35)';
+            c.stroke();
+
+            // Pipi & Hidung Mancung Imut
+            c.fillStyle = skinLight;
+            c.beginPath();
+            c.arc(20, 2, 4.2, -Math.PI * 0.5, Math.PI * 0.5);
+            c.fill();
+
+            // Rona pipi hangat
+            c.fillStyle = 'rgba(244, 114, 182, 0.25)';
+            c.beginPath();
+            c.ellipse(11, 6, 4.5, 2.8, 0, 0, Math.PI * 2);
+            c.fill();
+
+            // Mata Besar Ekspresif
+            if (isSittingBonked) {
+                // Mata pusing X X saat dipukul raket Mami
+                c.strokeStyle = '#1e1b18';
+                c.lineWidth = 2.4;
+                c.lineCap = 'round';
+                c.beginPath();
+                c.moveTo(9, -6); c.lineTo(15, 0);
+                c.moveTo(15, -6); c.lineTo(9, 0);
+                c.stroke();
+            } else {
+                // Putih mata
+                c.fillStyle = '#ffffff';
+                c.beginPath();
+                c.ellipse(12.5, -3, 4.6, 5.6, -0.08, 0, Math.PI * 2);
+                c.fill();
+                c.strokeStyle = '#29170e';
+                c.lineWidth = 1.3;
+                c.stroke();
+
+                // Iris & Pupil Cokelat Tua
+                c.fillStyle = '#3b1f12';
+                c.beginPath();
+                c.ellipse(14, -3, 3.1, 4.1, 0, 0, Math.PI * 2);
+                c.fill();
+
+                c.fillStyle = '#0f172a';
+                c.beginPath();
+                c.arc(14.5, -3, 1.8, 0, Math.PI * 2);
+                c.fill();
+
+                // Kilau putih di mata
+                c.fillStyle = '#ffffff';
+                c.beginPath();
+                c.arc(13, -5, 1.4, 0, Math.PI * 2);
+                c.fill();
+            }
+
+            // Alis tebal ekspresif
+            c.strokeStyle = '#26140b';
+            c.lineWidth = 2.6;
+            c.lineCap = 'round';
+            c.beginPath();
+            c.quadraticCurveTo(12, -12, 17, -10);
+            c.stroke();
+
+            // Mulut tersenyum lebar (atau meringis saat kena raket)
+            if (isSittingBonked) {
+                c.strokeStyle = '#7f1d1d';
+                c.lineWidth = 2.2;
+                c.beginPath();
+                c.moveTo(9, 10);
+                c.quadraticCurveTo(13, 7, 17, 11);
+                c.stroke();
+            } else {
+                c.fillStyle = '#991b1b';
+                c.beginPath();
+                c.moveTo(10, 7.5);
+                c.quadraticCurveTo(17, 7.5, 18.5, 6.5);
+                c.quadraticCurveTo(17.5, 14.5, 11.5, 13.5);
+                c.closePath();
+                c.fill();
+
+                // Gigi putih atas
+                c.fillStyle = '#ffffff';
+                c.beginPath();
+                c.roundRect(11.5, 7.6, 5.8, 2.3, 1);
+                c.fill();
+            }
+
+            // RAMBUT COKELAT GELAP PENDEK BERTEKSTUR (Sesuai Gambar 1)
+            const hairGrad = c.createLinearGradient(-20, -24, 15, 5);
+            hairGrad.addColorStop(0, '#3e2418');
+            hairGrad.addColorStop(0.5, '#29170f');
+            hairGrad.addColorStop(1, '#1a0e09');
+
+            c.fillStyle = hairGrad;
+            c.beginPath();
+            // Mahkota rambut atas & belakang
+            c.moveTo(-21, 5);
+            c.quadraticCurveTo(-25, -14, -10, -23);
+            c.quadraticCurveTo(6, -27, 18, -16);
+            // Poni depan berhelai
+            c.lineTo(20, -10);
+            c.lineTo(15, -13);
+            c.lineTo(13, -9);
+            c.lineTo(9, -13);
+            c.lineTo(5, -9);
+            c.lineTo(1, -13);
+            // Cambang di depan telinga
+            c.lineTo(-2, -3);
+            c.lineTo(-5, -4);
+            c.quadraticCurveTo(-11, -4, -12, 4);
+            c.quadraticCurveTo(-14, 12, -19, 10);
+            c.closePath();
+            c.fill();
+            c.strokeStyle = '#140a06';
+            c.lineWidth = 1.4;
+            c.stroke();
+
+            // Helai kilau rambut
+            c.strokeStyle = 'rgba(130, 84, 58, 0.45)';
+            c.lineWidth = 1.6;
+            c.beginPath();
+            c.arc(-3, -10, 12, Math.PI * 1.15, Math.PI * 1.7);
+            c.stroke();
+
+            // Telinga di sisi kepala
+            c.fillStyle = skinMid;
+            c.beginPath();
+            c.ellipse(-6, 2, 4.2, 5.8, -0.15, 0, Math.PI * 2);
+            c.fill();
+            c.strokeStyle = 'rgba(92, 48, 28, 0.4)';
+            c.lineWidth = 1.2;
+            c.stroke();
+
+            c.restore();
+            c.restore();
+        }
+
+        // --- GAMBAR DETAIL KARAKTER 2D: TIARA (SESUAI GAMBAR 2) ---
+        function drawTiaraArtwork(c, options = {}) {
+            const {
+                runPhase = 0,
+                isGrounded = true,
+                isSliding = false,
+                isSittingBonked = false,
+                squash = 1
+            } = options;
+
+            c.save();
+            if (squash !== 1) {
+                c.scale(1 + (1 - squash) * 0.35, squash);
+            }
+
+            const skinLight = '#f6bea0';
+            const skinMid = '#e39e7c';
+            const skinShadow = '#c57c5a';
+            const skinGrad = c.createLinearGradient(-15, -60, 20, 10);
+            skinGrad.addColorStop(0, skinLight);
+            skinGrad.addColorStop(0.55, skinMid);
+            skinGrad.addColorStop(1, skinShadow);
+
+            const blackTeeGrad = c.createLinearGradient(-18, -44, 20, -4);
+            blackTeeGrad.addColorStop(0, '#33363f');
+            blackTeeGrad.addColorStop(0.5, '#1c1e24');
+            blackTeeGrad.addColorStop(1, '#111216');
+
+            const jeansGrad = c.createLinearGradient(-16, -6, 16, 32);
+            jeansGrad.addColorStop(0, '#3b6496');
+            jeansGrad.addColorStop(0.55, '#28476e');
+            jeansGrad.addColorStop(1, '#1b314d');
+
+            if (isSliding) {
+                c.translate(0, -16);
+                c.rotate(-Math.PI * 0.42);
+            } else if (isSittingBonked) {
+                c.translate(0, -14);
+                c.rotate(0.22);
+            } else {
+                const bounce = isGrounded ? Math.abs(Math.cos(runPhase)) * 5.5 : 2;
+                c.translate(0, -44 - bounce);
+                c.rotate(0.14);
+            }
+
+            const swing = isSittingBonked ? 0 : (isGrounded ? Math.sin(runPhase) : 0.78);
+
+            // Sepatu sneakers biru-putih Tiara (Sesuai Gambar 2)
+            const drawTiaraSneaker = (sx, sy, angle) => {
+                c.save();
+                c.translate(sx, sy);
+                c.rotate(angle);
+
+                // Sol karet putih
+                c.fillStyle = '#f1f5f9';
+                c.beginPath();
+                c.roundRect(-10, 2, 25, 6, 3);
+                c.fill();
+                c.strokeStyle = '#334155';
+                c.lineWidth = 1.3;
+                c.stroke();
+
+                // Badan sepatu biru denim
+                c.fillStyle = '#476e9c';
+                c.beginPath();
+                c.moveTo(-9, 2);
+                c.lineTo(13, 2);
+                c.quadraticCurveTo(14, -6, 6, -7);
+                c.lineTo(-9, -9);
+                c.closePath();
+                c.fill();
+                c.strokeStyle = '#1e3a5f';
+                c.lineWidth = 1.2;
+                c.stroke();
+
+                // Ujung jari sepatu putih (toe cap)
+                c.fillStyle = '#f8fafc';
+                c.beginPath();
+                c.arc(10, -1, 4.5, -Math.PI * 0.45, Math.PI * 0.45);
+                c.fill();
+
+                // Tali sepatu putih
+                c.strokeStyle = '#ffffff';
+                c.lineWidth = 1.5;
+                c.beginPath();
+                c.moveTo(1, -6);
+                c.lineTo(5, -5);
+                c.moveTo(3, -4);
+                c.lineTo(7, -3);
+                c.stroke();
+
+                c.restore();
+            };
+
+            // 1. RAMBUT BELAKANG PANJANG BERKIBAR (Di belakang badan)
+            const hairWave = isSittingBonked ? 0 : Math.sin(runPhase * 1.15) * 4.5;
+            const hairGrad = c.createLinearGradient(-32, -68, 12, -25);
+            hairGrad.addColorStop(0, '#3e2418');
+            hairGrad.addColorStop(0.5, '#29170f');
+            hairGrad.addColorStop(1, '#190d08');
+
+            c.save();
+            c.fillStyle = hairGrad;
+            c.beginPath();
+            c.moveTo(-6, -64);
+            c.quadraticCurveTo(-24, -56, -34, -34 + hairWave);
+            c.quadraticCurveTo(-27, -33 + hairWave, -22, -37 + hairWave * 0.6);
+            c.quadraticCurveTo(-28, -28 + hairWave, -36, -24 + hairWave);
+            c.quadraticCurveTo(-20, -22, -8, -28);
+            c.closePath();
+            c.fill();
+            c.strokeStyle = '#140a06';
+            c.lineWidth = 1.4;
+            c.stroke();
+            c.restore();
+
+            // 2. LENGAN BELAKANG (Kiri)
+            const backArmAngle = isSittingBonked ? -1.8 : -swing * 0.95;
+            c.save();
+            c.translate(-4, -36);
+            c.rotate(backArmAngle);
+            drawCapsuleLimb(c, 0, 0, -4, 14, 6.2, 5.2, skinShadow);
+            drawCapsuleLimb(c, -4, 14, 8, 22, 5.2, 4.5, skinMid);
+            drawFist(c, 10, 22, 5.5, skinMid);
+            drawCapsuleLimb(c, 0, -1, -2, 9, 7.8, 7.2, '#111216');
+            c.restore();
+
+            // 3. KAKI BELAKANG (Kiri - Celana Jeans Biru)
+            c.save();
+            c.translate(-4, -2);
+            if (isSittingBonked) {
+                drawCapsuleLimb(c, 0, 0, 18, 12, 7.8, 6.4, '#1b314d');
+                drawTiaraSneaker(22, 13, 0.2);
+            } else {
+                const hipA = -swing * 0.92;
+                const kneeA = Math.max(0.15, swing * 1.15);
+                c.rotate(hipA);
+                drawCapsuleLimb(c, 0, 0, 0, 19, 7.8, 6.4, '#1b314d');
+                c.translate(0, 19);
+                c.rotate(kneeA);
+                drawCapsuleLimb(c, 0, 0, 0, 18, 6.2, 5.2, '#1b314d');
+                // Lipatan bawah jeans (cuff)
+                c.fillStyle = '#4776ad';
+                c.fillRect(-5.4, 15, 10.8, 3.8);
+                drawTiaraSneaker(2, 20, -0.15);
+            }
+            c.restore();
+
+            // 4. BADAN & KAUS HITAM BERMOTIF KELINCI PUTIH CINNAMOROLL (Sesuai Gambar 2)
+            c.save();
+            c.beginPath();
+            c.moveTo(-12, -43);
+            c.quadraticCurveTo(0, -46, 12, -42);
+            c.lineTo(14, -3);
+            c.quadraticCurveTo(0, 1, -13, -3);
+            c.closePath();
+            c.fillStyle = blackTeeGrad;
+            c.fill();
+            c.lineWidth = 1.5;
+            c.strokeStyle = '#090a0d';
+            c.stroke();
+
+            // Motif kelinci putih bertelinga panjang & teks melengkung di kaus hitam Tiara
+            const drawMiniBunny = (bx, by, sc) => {
+                c.save();
+                c.translate(bx, by);
+                c.scale(sc, sc);
+                c.fillStyle = '#f8fafc';
+                // Kepala kelinci
+                c.beginPath();
+                c.ellipse(0, 0, 4.2, 3, 0, 0, Math.PI * 2);
+                c.fill();
+                // Telinga panjang menjuntai
+                c.beginPath();
+                c.ellipse(-4.5, 1.2, 2.8, 1.3, -0.35, 0, Math.PI * 2);
+                c.ellipse(4.5, 1.2, 2.8, 1.3, 0.35, 0, Math.PI * 2);
+                c.fill();
+                // Mata biru mungil
+                c.fillStyle = '#38bdf8';
+                c.beginPath();
+                c.arc(-1.2, -0.2, 0.6, 0, Math.PI * 2);
+                c.arc(1.2, -0.2, 0.6, 0, Math.PI * 2);
+                c.fill();
+                c.restore();
+            };
+
+            drawMiniBunny(3, -31, 0.9);
+            drawMiniBunny(9, -25, 0.78);
+            drawMiniBunny(2, -11, 1.0);
+
+            // Tulisan putih melengkung kecil di tengah kaus
+            c.fillStyle = '#e2e8f0';
+            c.font = 'bold 4.2px Inter, sans-serif';
+            c.fillText('CINNAMOROLL', -6, -18.5);
+            c.restore();
+
+            // 5. KAKI DEPAN (Kanan - Celana Jeans Biru dengan Lipatan Bawah)
+            c.save();
+            c.translate(3, -2);
+            if (isSittingBonked) {
+                drawCapsuleLimb(c, 0, 0, 22, 14, 8, 6.6, jeansGrad);
+                drawTiaraSneaker(26, 15, 0.35);
+            } else {
+                const hipB = swing * 0.92;
+                const kneeB = Math.max(0.15, -swing * 1.15);
+                c.rotate(hipB);
+                drawCapsuleLimb(c, 0, 0, 0, 19, 8, 6.6, jeansGrad);
+                c.translate(0, 19);
+                c.rotate(kneeB);
+                drawCapsuleLimb(c, 0, 0, 0, 18, 6.4, 5.4, jeansGrad);
+                // Lipatan bawah jeans (cuff)
+                c.fillStyle = '#5385bf';
+                c.fillRect(-5.6, 15, 11.2, 3.8);
+                drawTiaraSneaker(2, 20, -0.05);
+            }
+            c.restore();
+
+            // 6. LENGAN DEPAN (Kanan)
+            const frontArmAngle = isSittingBonked ? -2.2 : swing * 0.95;
+            c.save();
+            c.translate(2, -36);
+            c.rotate(frontArmAngle);
+            drawCapsuleLimb(c, 0, 0, -5, 14, 6.4, 5.4, skinGrad);
+            drawCapsuleLimb(c, -5, 14, 10, 21, 5.4, 4.6, skinGrad);
+            drawFist(c, 12, 21, 5.8, skinGrad);
+            drawCapsuleLimb(c, 0, -1, -3, 9, 8.2, 7.6, blackTeeGrad);
+            c.restore();
+
+            // 7. LEHER, KEPALA & RAMBUT SEBAHU TIARA (Sesuai Gambar 2)
+            c.save();
+            c.translate(2, -45);
+            if (isSittingBonked) {
+                c.rotate(0.28);
+            }
+
+            c.fillStyle = skinMid;
+            c.fillRect(-5, -7, 10, 9);
+
+            c.translate(2, -23);
+            c.beginPath();
+            c.arc(0, 0, 21.5, 0, Math.PI * 2);
+            c.fillStyle = skinGrad;
+            c.fill();
+            c.lineWidth = 1.6;
+            c.strokeStyle = 'rgba(92, 48, 28, 0.35)';
+            c.stroke();
+
+            // Hidung & pipi
+            c.fillStyle = skinLight;
+            c.beginPath();
+            c.arc(20, 2, 4, -Math.PI * 0.5, Math.PI * 0.5);
+            c.fill();
+
+            c.fillStyle = 'rgba(244, 114, 182, 0.28)';
+            c.beginPath();
+            c.ellipse(11, 6, 4.5, 2.8, 0, 0, Math.PI * 2);
+            c.fill();
+
+            // Mata Besar Ekspresif
+            if (isSittingBonked) {
+                c.strokeStyle = '#1e1b18';
+                c.lineWidth = 2.4;
+                c.lineCap = 'round';
+                c.beginPath();
+                c.moveTo(9, -6); c.lineTo(15, 0);
+                c.moveTo(15, -6); c.lineTo(9, 0);
+                c.stroke();
+            } else {
+                c.fillStyle = '#ffffff';
+                c.beginPath();
+                c.ellipse(12.5, -3, 4.6, 5.6, -0.08, 0, Math.PI * 2);
+                c.fill();
+                c.strokeStyle = '#29170e';
+                c.lineWidth = 1.3;
+                c.stroke();
+
+                c.fillStyle = '#3b1f12';
+                c.beginPath();
+                c.ellipse(14, -3, 3.1, 4.1, 0, 0, Math.PI * 2);
+                c.fill();
+
+                c.fillStyle = '#0f172a';
+                c.beginPath();
+                c.arc(14.5, -3, 1.8, 0, Math.PI * 2);
+                c.fill();
+
+                c.fillStyle = '#ffffff';
+                c.beginPath();
+                c.arc(13, -5, 1.4, 0, Math.PI * 2);
+                c.fill();
+            }
+
+            // Alis
+            c.strokeStyle = '#26140b';
+            c.lineWidth = 2.4;
+            c.lineCap = 'round';
+            c.beginPath();
+            c.quadraticCurveTo(12, -12, 17, -10);
+            c.stroke();
+
+            // Senyum
+            if (isSittingBonked) {
+                c.strokeStyle = '#7f1d1d';
+                c.lineWidth = 2.2;
+                c.beginPath();
+                c.moveTo(9, 10);
+                c.quadraticCurveTo(13, 7, 17, 11);
+                c.stroke();
+            } else {
+                c.fillStyle = '#991b1b';
+                c.beginPath();
+                c.moveTo(10, 7.5);
+                c.quadraticCurveTo(17, 7.5, 18.5, 6.5);
+                c.quadraticCurveTo(17.5, 14.5, 11.5, 13.5);
+                c.closePath();
+                c.fill();
+
+                c.fillStyle = '#ffffff';
+                c.beginPath();
+                c.roundRect(11.5, 7.6, 5.8, 2.3, 1);
+                c.fill();
+            }
+
+            // Rambut Atas & Sisi Sebahu Tiara
+            c.fillStyle = hairGrad;
+            c.beginPath();
+            c.moveTo(-21, 14);
+            c.quadraticCurveTo(-24, -14, -9, -23);
+            c.quadraticCurveTo(7, -27, 19, -15);
+            // Poni tipis di dahi
+            c.lineTo(19, -9);
+            c.lineTo(14, -14);
+            c.lineTo(11, -8);
+            c.lineTo(7, -14);
+            c.lineTo(2, -9);
+            c.quadraticCurveTo(-5, -8, -9, 15);
+            c.quadraticCurveTo(-15, 22, -23, 20);
+            c.closePath();
+            c.fill();
+            c.strokeStyle = '#140a06';
+            c.lineWidth = 1.4;
+            c.stroke();
+
+            // Telinga
+            c.fillStyle = skinMid;
+            c.beginPath();
+            c.ellipse(-5, 2, 4, 5.5, -0.15, 0, Math.PI * 2);
+            c.fill();
+            c.strokeStyle = 'rgba(92, 48, 28, 0.4)';
+            c.lineWidth = 1.2;
+            c.stroke();
+
+            c.restore();
+            c.restore();
+        }
+
+        // --- GAMBAR DETAIL KARAKTER 2D: MAMI MEMBAWA RAKET (SESUAI GAMBAR 3) ---
+        function drawMamiArtwork(c, options = {}) {
+            const {
+                runPhase = 0,
+                isSwinging = false,
+                swingAngle = 0
+            } = options;
+
+            c.save();
+
+            const skinLight = '#f6bea0';
+            const skinMid = '#e39e7c';
+            const skinShadow = '#c57c5a';
+            const skinGrad = c.createLinearGradient(-15, -62, 20, 10);
+            skinGrad.addColorStop(0, skinLight);
+            skinGrad.addColorStop(0.55, skinMid);
+            skinGrad.addColorStop(1, skinShadow);
+
+            const navyGrad = c.createLinearGradient(-18, -46, 20, -4);
+            navyGrad.addColorStop(0, '#334155');
+            navyGrad.addColorStop(0.5, '#1e293b');
+            navyGrad.addColorStop(1, '#0f172a');
+
+            const creamPantsGrad = c.createLinearGradient(-16, -6, 16, 34);
+            creamPantsGrad.addColorStop(0, '#f3efe2');
+            creamPantsGrad.addColorStop(0.55, '#e2dac4');
+            creamPantsGrad.addColorStop(1, '#c9bfa6');
+
+            const bounce = isSwinging ? 0 : Math.abs(Math.cos(runPhase)) * 5;
+            c.translate(0, -48 - bounce);
+            c.rotate(isSwinging ? 0.08 : 0.16);
+
+            const swing = isSwinging ? 0 : Math.sin(runPhase);
+
+            // Sepatu sneakers krem-putih Mami (Sesuai Gambar 3)
+            const drawMamiSneaker = (sx, sy, angle) => {
+                c.save();
+                c.translate(sx, sy);
+                c.rotate(angle);
+
+                c.fillStyle = '#ffffff';
+                c.beginPath();
+                c.roundRect(-10, 2, 26, 6, 3);
+                c.fill();
+                c.strokeStyle = '#475569';
+                c.lineWidth = 1.3;
+                c.stroke();
+
+                c.fillStyle = '#dfd8c8';
+                c.beginPath();
+                c.moveTo(-9, 2);
+                c.lineTo(14, 2);
+                c.quadraticCurveTo(15, -6, 7, -7);
+                c.lineTo(-9, -9);
+                c.closePath();
+                c.fill();
+                c.strokeStyle = '#78716c';
+                c.lineWidth = 1.2;
+                c.stroke();
+
+                // Aksen bintang putih di samping sepatu Mami
+                c.strokeStyle = '#ffffff';
+                c.lineWidth = 1.8;
+                c.beginPath();
+                c.moveTo(-2, -2); c.lineTo(4, -5);
+                c.moveTo(-2, -5); c.lineTo(4, -2);
+                c.stroke();
+
+                c.restore();
+            };
+
+            // 1. RAMBUT COKELAT BERGELOMBANG SEBAHU MAMI (Sesuai Gambar 3)
+            const hairWave = isSwinging ? 1.5 : Math.sin(runPhase * 1.1) * 4.5;
+            const mamiHairGrad = c.createLinearGradient(-34, -72, 12, -24);
+            mamiHairGrad.addColorStop(0, '#593622');
+            mamiHairGrad.addColorStop(0.5, '#3d2315');
+            mamiHairGrad.addColorStop(1, '#26140b');
+
+            c.save();
+            c.fillStyle = mamiHairGrad;
+            c.beginPath();
+            c.moveTo(-6, -68);
+            c.bezierCurveTo(-24, -64, -30, -48, -38, -38 + hairWave);
+            c.quadraticCurveTo(-30, -34 + hairWave, -26, -37);
+            c.quadraticCurveTo(-34, -28 + hairWave, -40, -24 + hairWave);
+            c.bezierCurveTo(-26, -20, -14, -22, -6, -30);
+            c.closePath();
+            c.fill();
+            c.strokeStyle = '#1f1009';
+            c.lineWidth = 1.4;
+            c.stroke();
+            c.restore();
+
+            // 2. LENGAN BELAKANG (Kiri)
+            c.save();
+            c.translate(-4, -38);
+            c.rotate(isSwinging ? 0.35 : -swing * 0.9);
+            drawCapsuleLimb(c, 0, 0, -4, 15, 6.8, 5.6, skinShadow);
+            drawCapsuleLimb(c, -4, 15, 8, 23, 5.6, 4.8, skinMid);
+            drawFist(c, 10, 23, 6, skinMid);
+            drawCapsuleLimb(c, 0, -1, -2, 10, 8.6, 8, '#0f172a');
+            c.restore();
+
+            // 3. KAKI BELAKANG (Kiri - Celana Krem)
+            c.save();
+            c.translate(-4, -2);
+            const hipA = isSwinging ? -0.15 : -swing * 0.9;
+            const kneeA = isSwinging ? 0.15 : Math.max(0.15, swing * 1.1);
+            c.rotate(hipA);
+            drawCapsuleLimb(c, 0, 0, 0, 20, 8.6, 7, '#c9bfa6');
+            c.translate(0, 20);
+            c.rotate(kneeA);
+            drawCapsuleLimb(c, 0, 0, 0, 19, 6.8, 5.8, '#c9bfa6');
+            drawMamiSneaker(2, 21, -0.1);
+            c.restore();
+
+            // 4. BADAN, BLUS NAVY & TAS SELEMPANG HITAM MAMI (Sesuai Gambar 3)
+            c.save();
+            c.beginPath();
+            c.moveTo(-14, -46);
+            c.quadraticCurveTo(0, -49, 14, -45);
+            c.lineTo(16, -3);
+            c.quadraticCurveTo(0, 2, -15, -3);
+            c.closePath();
+            c.fillStyle = navyGrad;
+            c.fill();
+            c.lineWidth = 1.6;
+            c.strokeStyle = '#090d16';
+            c.stroke();
+
+            // Tali selempang hitam melintang dari bahu kanan ke pinggul kiri
+            c.strokeStyle = '#18181b';
+            c.lineWidth = 3.5;
+            c.beginPath();
+            c.moveTo(8, -45);
+            c.quadraticCurveTo(2, -24, -12, -6);
+            c.stroke();
+
+            // Tas selempang hitam di pinggul belakang
+            c.fillStyle = '#18181b';
+            c.beginPath();
+            c.roundRect(-22, -13, 15, 13, 4);
+            c.fill();
+            c.strokeStyle = '#52525b';
+            c.lineWidth = 1.2;
+            c.stroke();
+            c.restore();
+
+            // 5. KAKI DEPAN (Kanan - Celana Krem)
+            c.save();
+            c.translate(3, -2);
+            const hipB = isSwinging ? 0.22 : swing * 0.9;
+            const kneeB = isSwinging ? 0.15 : Math.max(0.15, -swing * 1.1);
+            c.rotate(hipB);
+            drawCapsuleLimb(c, 0, 0, 0, 20, 8.8, 7.2, creamPantsGrad);
+            c.translate(0, 20);
+            c.rotate(kneeB);
+            drawCapsuleLimb(c, 0, 0, 0, 19, 7, 5.8, creamPantsGrad);
+            drawMamiSneaker(2, 21, -0.05);
+            c.restore();
+
+            // 6. LENGAN DEPAN (Kanan) MEMEGANG RAKET + GELANG MERAH MUDA
+            c.save();
+            c.translate(2, -38);
+            const armRot = isSwinging ? swingAngle : -0.55;
+            c.rotate(armRot);
+            drawCapsuleLimb(c, 0, 0, -4, 15, 7, 5.8, skinGrad);
+            drawCapsuleLimb(c, -4, 15, 11, 22, 5.8, 5, skinGrad);
+
+            // Gelang merah muda di pergelangan tangan kanan (sesuai gambar 3)
+            c.fillStyle = '#ec4899';
+            c.beginPath();
+            c.roundRect(6, 18, 5, 6, 2);
+            c.fill();
+
+            // RAKET DI TANGAN MAMI
+            c.save();
+            c.translate(12, 22);
+            c.rotate(-0.45);
+            // Gagang raket
+            c.fillStyle = '#111827';
+            c.fillRect(-2, -16, 4, 18);
+            // Batang raket merah
+            c.fillStyle = '#e11d48';
+            c.fillRect(-1.4, -30, 2.8, 15);
+            // Kepala raket oval dengan jaring senar
+            c.beginPath();
+            c.ellipse(0, -43, 10, 14, 0, 0, Math.PI * 2);
+            c.fillStyle = 'rgba(254, 240, 138, 0.25)';
+            c.fill();
+            c.lineWidth = 3;
+            c.strokeStyle = '#f43f5e';
+            c.stroke();
+
+            // Senar raket
+            c.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+            c.lineWidth = 0.8;
+            c.beginPath();
+            c.moveTo(-5, -54); c.lineTo(-5, -32);
+            c.moveTo(0, -57); c.lineTo(0, -29);
+            c.moveTo(5, -54); c.lineTo(5, -32);
+            c.moveTo(-9, -48); c.lineTo(9, -48);
+            c.moveTo(-10, -43); c.lineTo(10, -43);
+            c.moveTo(-9, -38); c.lineTo(9, -38);
+            c.stroke();
+            c.restore();
+
+            drawFist(c, 12, 22, 6.2, skinGrad);
+            drawCapsuleLimb(c, 0, -1, -3, 10, 9, 8.4, navyGrad);
+            c.restore();
+
+            // 7. KEPALA, KACAMATA HITAM & RAMBUT BERGELOMBANG MAMI (Sesuai Gambar 3)
+            c.save();
+            c.translate(2, -48);
+            c.fillStyle = skinMid;
+            c.fillRect(-5, -7, 10, 9);
+
+            c.translate(2, -23);
+            c.beginPath();
+            c.arc(0, 0, 21.5, 0, Math.PI * 2);
+            c.fillStyle = skinGrad;
+            c.fill();
+            c.lineWidth = 1.6;
+            c.strokeStyle = 'rgba(92, 48, 28, 0.35)';
+            c.stroke();
+
+            // Hidung & Rona pipi
+            c.fillStyle = skinLight;
+            c.beginPath();
+            c.arc(20, 2, 4, -Math.PI * 0.5, Math.PI * 0.5);
+            c.fill();
+
+            c.fillStyle = 'rgba(244, 114, 182, 0.25)';
+            c.beginPath();
+            c.ellipse(11, 6, 4.5, 2.8, 0, 0, Math.PI * 2);
+            c.fill();
+
+            // Mata
+            c.fillStyle = '#ffffff';
+            c.beginPath();
+            c.ellipse(12.5, -3, 4.4, 5.2, -0.08, 0, Math.PI * 2);
+            c.fill();
+            c.fillStyle = '#3b1f12';
+            c.beginPath();
+            c.ellipse(14, -3, 2.9, 3.8, 0, 0, Math.PI * 2);
+            c.fill();
+            c.fillStyle = '#ffffff';
+            c.beginPath();
+            c.arc(13, -5, 1.3, 0, Math.PI * 2);
+            c.fill();
+
+            // KACAMATA HITAM TEBAL MAMI (Sesuai Gambar 3)
+            c.strokeStyle = '#18181b';
+            c.lineWidth = 2.6;
+            c.beginPath();
+            c.roundRect(7, -9, 11, 10.5, 3);
+            c.stroke();
+            // Gagang kacamata ke telinga
+            c.lineWidth = 2.4;
+            c.beginPath();
+            c.moveTo(7, -5);
+            c.lineTo(-4, -2);
+            c.stroke();
+
+            // Alis
+            c.strokeStyle = '#2d190e';
+            c.lineWidth = 2.2;
+            c.beginPath();
+            c.quadraticCurveTo(12, -13, 17, -11);
+            c.stroke();
+
+            // Senyum Mami
+            c.fillStyle = '#991b1b';
+            c.beginPath();
+            c.moveTo(10, 7.5);
+            c.quadraticCurveTo(17, 7.5, 18.5, 6.5);
+            c.quadraticCurveTo(17.5, 14, 11.5, 13);
+            c.closePath();
+            c.fill();
+            c.fillStyle = '#ffffff';
+            c.fillRect(11.5, 7.6, 5.5, 2.2);
+
+            // Rambut Atas & Sisi Bergelombang Sebahu Mami
+            c.fillStyle = mamiHairGrad;
+            c.beginPath();
+            c.moveTo(-21, 14);
+            c.quadraticCurveTo(-24, -15, -8, -23);
+            c.quadraticCurveTo(8, -26, 18, -14);
+            c.quadraticCurveTo(9, -18, 2, -13);
+            c.quadraticCurveTo(-6, -8, -9, 16);
+            c.quadraticCurveTo(-16, 22, -23, 19);
+            c.closePath();
+            c.fill();
+            c.strokeStyle = '#1f1009';
+            c.lineWidth = 1.4;
+            c.stroke();
+
+            // Telinga
+            c.fillStyle = skinMid;
+            c.beginPath();
+            c.ellipse(-5, 2, 3.8, 5.2, -0.15, 0, Math.PI * 2);
+            c.fill();
+
+            c.restore();
+            c.restore();
+        }
+
+        // --- RENDER PRATINJAU KARAKTER DI LAYAR PEMILIHAN ---
+        function renderCharacterPreviews(timeMs) {
+            const phase = (timeMs / 1000) * 9;
+            const prevArjuna = document.getElementById('previewArjuna');
+            const prevTiara = document.getElementById('previewTiara');
+            if (!prevArjuna || !prevTiara) return;
+
+            const ctxA = prevArjuna.getContext('2d');
+            ctxA.clearRect(0, 0, prevArjuna.width, prevArjuna.height);
+            ctxA.save();
+            ctxA.translate(58, 106);
+            ctxA.scale(1.05, 1.05);
+            // Bayangan lantai pratinjau
+            ctxA.fillStyle = 'rgba(0,0,0,0.35)';
+            ctxA.beginPath();
+            ctxA.ellipse(0, 2, 24, 5, 0, 0, Math.PI * 2);
+            ctxA.fill();
+            drawArjunaArtwork(ctxA, { runPhase: phase, isGrounded: true });
+            ctxA.restore();
+
+            const ctxT = prevTiara.getContext('2d');
+            ctxT.clearRect(0, 0, prevTiara.width, prevTiara.height);
+            ctxT.save();
+            ctxT.translate(58, 106);
+            ctxT.scale(1.05, 1.05);
+            ctxT.fillStyle = 'rgba(0,0,0,0.35)';
+            ctxT.beginPath();
+            ctxT.ellipse(0, 2, 24, 5, 0, 0, Math.PI * 2);
+            ctxT.fill();
+            drawTiaraArtwork(ctxT, { runPhase: phase, isGrounded: true });
+            ctxT.restore();
+        }
+
+        function selectCharacter(charKey) {
+            selectedCharacter = charKey;
+            const isArjuna = charKey === 'ARJUNA';
+            selectArjunaBtn.classList.toggle('selected', isArjuna);
+            selectTiaraBtn.classList.toggle('selected', !isArjuna);
+            badgeArjuna.classList.toggle('hidden', !isArjuna);
+            badgeTiara.classList.toggle('hidden', isArjuna);
+            activeCharTag.textContent = `${isArjuna ? 'Arjuna' : 'Tiara'} • Jarak`;
+        }
+
+        selectArjunaBtn.addEventListener('click', () => selectCharacter('ARJUNA'));
+        selectTiaraBtn.addEventListener('click', () => selectCharacter('TIARA'));
+
+        // --- PENYESUAIAN UKURAN KANVAS & LATAR BELAKANG ---
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            // Zoom out agar jarak pandang lintasan & rintangan ke depan jauh lebih luas (terutama di layar HP)
+            viewScale = canvas.width < 768 ? 0.66 : 0.78;
+            worldWidth = canvas.width / viewScale;
+            worldHeight = canvas.height / viewScale;
+
+            const bottomClearance = isTouchDevice() ? 105 : 75;
+            groundY = worldHeight - Math.max(bottomClearance / viewScale, Math.floor(worldHeight * 0.14));
+            if (player.isGrounded) {
+                player.y = groundY - player.height;
+            }
+        }
+
+        function initBackground() {
+            stars = [];
+            for (let i = 0; i < 85; i++) {
+                stars.push({
+                    x: Math.random() * worldWidth,
+                    y: Math.random() * (groundY * 0.65),
+                    r: Math.random() * 1.8 + 0.5,
+                    alpha: Math.random() * 0.8 + 0.2
+                });
+            }
+
+            farBuildings = [];
+            let fx = 0;
+            while (fx < worldWidth + 400) {
+                const w = 65 + Math.random() * 75;
+                const h = 110 + Math.random() * 170;
+                farBuildings.push({ x: fx, w, h });
+                fx += w + 8;
+            }
+
+            nearBuildings = [];
+            let nx = 0;
+            while (nx < worldWidth + 400) {
+                const w = 85 + Math.random() * 90;
+                const h = 75 + Math.random() * 130;
+                nearBuildings.push({
+                    x: nx,
+                    w,
+                    h,
+                    litSeed: Math.random() * 100
+                });
+                nx += w + 14;
+            }
+
+            roadLines = [];
+            for (let lx = 0; lx < worldWidth + 200; lx += 120) {
+                roadLines.push(lx);
+            }
+        }
+
+        // --- OBJEK PEMAIN ---
+        const player = {
+            x: 110,
+            y: 0,
+            width: 48,
+            height: 88,
+            normalHeight: 88,
+            slideHeight: 44,
+            vy: 0,
+            gravity: 2450,
+            jumpForce: -840,
+            isGrounded: true,
+            jumpCount: 0,
+            maxJumps: 2,
+            isSliding: false,
+            runCycle: 0,
+            trailTimer: 0,
+
+            reset() {
+                this.x = Math.min(140, Math.max(85, worldWidth * 0.12));
+                this.height = this.normalHeight;
+                this.y = groundY - this.height;
+                this.vy = 0;
+                this.isGrounded = true;
+                this.jumpCount = 0;
+                this.isSliding = false;
+                this.runCycle = 0;
+                this.trailTimer = 0;
+            },
+
+            jump() {
+                if (this.jumpCount < this.maxJumps) {
+                    const isDouble = this.jumpCount > 0;
+                    if (this.isSliding) {
+                        this.stopSlide();
+                    }
+                    this.vy = this.jumpForce * (isDouble ? 0.92 : 1);
+                    this.isGrounded = false;
+                    this.jumpCount++;
+                    sfx.playJump(isDouble);
+                    spawnParticles(this.x + this.width / 2, this.y + this.height, isDouble ? '#38bdf8' : '#facc15', 10);
+                }
+            },
+
+            startSlide() {
+                if (!this.isSliding && this.isGrounded) {
+                    this.isSliding = true;
+                    this.height = this.slideHeight;
+                    this.y = groundY - this.height;
+                    sfx.playSlide();
+                } else if (!this.isGrounded && this.vy < 650) {
+                    this.vy = 780;
+                }
+            },
+
+            stopSlide() {
+                if (this.isSliding) {
+                    this.isSliding = false;
+                    this.height = this.normalHeight;
+                    this.y = groundY - this.height;
+                }
+            },
+
+            update(dt) {
+                if (keys.ArrowDown) {
+                    this.startSlide();
+                } else if (this.isSliding) {
+                    this.stopSlide();
+                }
+
+                if (!this.isGrounded) {
+                    this.vy += this.gravity * dt;
+                    this.y += this.vy * dt;
+                    if (this.y + this.height >= groundY) {
+                        this.y = groundY - this.height;
+                        this.vy = 0;
+                        this.isGrounded = true;
+                        this.jumpCount = 0;
+                    }
+                } else if (!this.isSliding) {
+                    this.y = groundY - this.height;
+                }
+
+                const animRate = isInvincibleBoost ? 23 : 15;
+                this.runCycle += dt * animRate;
+
+                this.trailTimer -= dt;
+                if (this.trailTimer <= 0) {
+                    this.trailTimer = isInvincibleBoost ? 0.024 : 0.048;
+                    spawnLightningTrail(
+                        this.x + 12,
+                        this.y + this.height * (0.25 + Math.random() * 0.55),
+                        isInvincibleBoost
+                    );
+                }
+            },
+
+            draw() {
+                // Efek berkedip saat kebal ramuan atau masa aman setelah ramuan habis
+                if (isInvincibleBoost && Math.floor(performance.now() / 55) % 2 === 1) {
+                    ctx.save();
+                    ctx.globalAlpha = 0.45;
+                    this.renderCharacter(true);
+                    ctx.restore();
+                    return;
+                }
+                if (postBoostGraceTimer > 0 && Math.floor(performance.now() / 75) % 2 === 1) {
+                    return;
+                }
+                this.renderCharacter(false);
+            },
+
+            renderCharacter(isCyanFlash) {
+                ctx.save();
+
+                // Aura energi saat mode kebal ramuan
+                if (isInvincibleBoost) {
+                    const auraGrad = ctx.createRadialGradient(
+                        this.x + this.width / 2,
+                        this.y + this.height / 2,
+                        6,
+                        this.x + this.width / 2,
+                        this.y + this.height / 2,
+                        64
+                    );
+                    auraGrad.addColorStop(0, isCyanFlash ? 'rgba(34, 211, 238, 0.7)' : 'rgba(250, 204, 21, 0.65)');
+                    auraGrad.addColorStop(1, 'rgba(34, 211, 238, 0)');
+                    ctx.fillStyle = auraGrad;
+                    ctx.beginPath();
+                    ctx.arc(this.x + this.width / 2, this.y + this.height / 2, 64, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Bayangan karakter di aspal
+                if (this.isGrounded) {
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
+                    ctx.beginPath();
+                    ctx.ellipse(this.x + this.width / 2, groundY + 3, this.isSliding ? 34 : 24, 6, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                const centerX = this.x + this.width / 2;
+                const bottomY = this.y + this.height;
+
+                ctx.translate(centerX, bottomY);
+                ctx.scale(1.08, 1.08);
+
+                const artOpts = {
+                    runPhase: this.runCycle,
+                    isGrounded: this.isGrounded,
+                    isSliding: this.isSliding,
+                    isSittingBonked: gameState === 'MAMI_BONK',
+                    squash: gameState === 'MAMI_BONK' ? mamiCutscene.squashFactor : 1
+                };
+
+                if (selectedCharacter === 'ARJUNA') {
+                    drawArjunaArtwork(ctx, artOpts);
+                } else {
+                    drawTiaraArtwork(ctx, artOpts);
+                }
+
+                ctx.restore();
+            }
+        };
+
+        // --- EFEK VISUAL & RINTANGAN ---
+        function spawnLightningTrail(x, y, isBoosted = false) {
+            const segments = [];
+            let cx = x;
+            let cy = y;
+            for (let i = 0; i < 4; i++) {
+                cx -= 15 + Math.random() * 14;
+                cy += (Math.random() - 0.5) * 18;
+                segments.push({ x: cx, y: cy });
+            }
+            lightningTrails.push({
+                startX: x,
+                startY: y,
+                segments,
+                isBoosted,
+                alpha: 0.95,
+                life: 0.24
+            });
+        }
+
+        function spawnParticles(x, y, color, count = 12) {
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 90 + Math.random() * 260;
+                particles.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 70,
+                    size: 2.5 + Math.random() * 4.5,
+                    color,
+                    alpha: 1,
+                    life: 0.45 + Math.random() * 0.25
+                });
+            }
+        }
+
+        function spawnFloatingText(x, y, text, color = '#facc15') {
+            floatingTexts.push({
+                x,
+                y,
+                text,
+                color,
+                alpha: 1,
+                life: 0.95
+            });
+        }
+
+        function spawnObstacle() {
+            const types = ['LOW_BARRIER', 'TALL_PYLON', 'HIGH_DRONE', 'PLASMA_ORB'];
+            const type = types[Math.floor(Math.random() * types.length)];
+            const startX = worldWidth + 60;
+
+            if (type === 'LOW_BARRIER') {
+                obstacles.push({
+                    type,
+                    x: startX,
+                    y: groundY - 46,
+                    width: 44,
+                    height: 46,
+                    speedMult: 1,
+                    passed: false
+                });
+            } else if (type === 'TALL_PYLON') {
+                obstacles.push({
+                    type,
+                    x: startX,
+                    y: groundY - 82,
+                    width: 40,
+                    height: 82,
+                    speedMult: 1,
+                    passed: false
+                });
+            } else if (type === 'HIGH_DRONE') {
+                obstacles.push({
+                    type,
+                    x: startX,
+                    y: groundY - 94,
+                    baseY: groundY - 94,
+                    width: 58,
+                    height: 36,
+                    speedMult: 1.06,
+                    hoverPhase: Math.random() * Math.PI * 2,
+                    passed: false
+                });
+            } else if (type === 'PLASMA_ORB') {
+                obstacles.push({
+                    type,
+                    x: startX,
+                    y: groundY - 42,
+                    width: 42,
+                    height: 42,
+                    speedMult: 1.24,
+                    spin: 0,
+                    passed: false
+                });
+            }
+        }
+
+        function spawnPotion() {
+            const isElevated = Math.random() > 0.45;
+            const py = isElevated ? groundY - 125 : groundY - 52;
+            potions.push({
+                x: worldWidth + 50,
+                y: py,
+                baseY: py,
+                width: 34,
+                height: 40,
+                bobPhase: 0
+            });
+        }
+
+        function activateSpeedForceBoost() {
+            isInvincibleBoost = true;
+            boostMetersRemaining = 100;
+            postBoostGraceTimer = 0;
+            potionStatusBadge.classList.remove('hidden');
+            potionRemainingText.textContent = '100 m';
+            sfx.playPotion();
+            spawnParticles(player.x + player.width / 2, player.y + player.height / 2, '#22d3ee', 24);
+            spawnFloatingText(player.x + 20, player.y - 20, '⚡ +100m KEBAL!', '#22d3ee');
+        }
+
+        // --- UPDATE LOGIKA PERMAINAN ---
+        function update(dt) {
+            if (gameState === 'START') {
+                renderCharacterPreviews(performance.now());
+                return;
+            }
+
+            // Cutscene Mami Datang Membawa Raket & Memukuli Karakter yang Menabrak
+            if (gameState === 'MAMI_BONK' && mamiCutscene.active) {
+                if (screenShake > 0) {
+                    screenShake = Math.max(0, screenShake - dt * 28);
+                }
+
+                const stopX = player.x - 42;
+                if (mamiCutscene.phase === 'RUN_IN') {
+                    mamiCutscene.x += 460 * dt;
+                    mamiCutscene.runCycle += dt * 18;
+                    if (mamiCutscene.x >= stopX) {
+                        mamiCutscene.x = stopX;
+                        mamiCutscene.phase = 'BONKING';
+                        mamiCutscene.swingTimer = 0;
+                        mamiCutscene.bonkCount = 0;
+                    }
+                } else if (mamiCutscene.phase === 'BONKING') {
+                    const cycleDur = 0.34;
+                    const prevCycle = Math.floor(mamiCutscene.swingTimer / cycleDur);
+                    mamiCutscene.swingTimer += dt;
+                    const currCycle = Math.floor(mamiCutscene.swingTimer / cycleDur);
+                    const localPhase = (mamiCutscene.swingTimer % cycleDur) / cycleDur;
+
+                    // Pukulan raket mengenai kepala karakter
+                    if (currCycle > prevCycle && mamiCutscene.bonkCount < mamiCutscene.maxBonks) {
+                        mamiCutscene.bonkCount++;
+                        sfx.playRacketBonk(mamiCutscene.bonkCount * 35);
+                        screenShake = 8;
+                        mamiCutscene.squashFactor = 0.72;
+                        spawnParticles(player.x + player.width / 2, groundY - 46, '#facc15', 14);
+                        const bonkWords = ['PLAK!', 'BONK!', 'DUK!', 'AMPUN MAM!'];
+                        spawnFloatingText(
+                            player.x + 12,
+                            groundY - 78,
+                            bonkWords[(mamiCutscene.bonkCount - 1) % bonkWords.length],
+                            '#facc15'
+                        );
+                    } else {
+                        mamiCutscene.squashFactor += (1 - mamiCutscene.squashFactor) * Math.min(1, dt * 14);
+                    }
+
+                    if (mamiCutscene.bonkCount >= mamiCutscene.maxBonks && localPhase > 0.72) {
+                        mamiCutscene.active = false;
+                        mamiCutscene.squashFactor = 1;
+                        finalizeGameOverUI();
+                    }
+                }
+
+                // Update partikel & teks komik saat cutscene
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const pt = particles[i];
+                    pt.x += pt.vx * dt;
+                    pt.y += pt.vy * dt;
+                    pt.vy += 650 * dt;
+                    pt.life -= dt;
+                    pt.alpha = Math.max(0, pt.life * 2);
+                    if (pt.life <= 0) particles.splice(i, 1);
+                }
+                for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                    const ft = floatingTexts[i];
+                    ft.y -= 55 * dt;
+                    ft.life -= dt;
+                    ft.alpha = Math.max(0, ft.life);
+                    if (ft.life <= 0) floatingTexts.splice(i, 1);
+                }
+                return;
+            }
+
+            if (gameState !== 'PLAYING') return;
+
+            const progressionBoost = Math.min(460, distanceMeters * 0.42);
+            baseSpeed = 480 + progressionBoost;
+            gameSpeed = isInvincibleBoost ? baseSpeed * 1.65 : baseSpeed;
+
+            const metersGained = (gameSpeed / 36) * dt;
+            distanceMeters += metersGained;
+
+            if (isInvincibleBoost) {
+                boostMetersRemaining -= metersGained;
+                if (boostMetersRemaining <= 0) {
+                    isInvincibleBoost = false;
+                    boostMetersRemaining = 0;
+                    postBoostGraceTimer = 1.35;
+                    potionStatusBadge.classList.add('hidden');
+                    spawnFloatingText(player.x + 10, player.y - 16, 'Boost Selesai!', '#94a3b8');
+                } else {
+                    potionRemainingText.textContent = `${Math.ceil(boostMetersRemaining)} m`;
+                }
+            } else if (postBoostGraceTimer > 0) {
+                postBoostGraceTimer = Math.max(0, postBoostGraceTimer - dt);
+            }
+
+            distanceDisplay.textContent = `${Math.floor(distanceMeters)} m`;
+            dodgedDisplay.textContent = obstaclesDodged;
+            speedDisplay.textContent = `MACH ${(gameSpeed / 480).toFixed(1)}`;
+
+            // Gerakkan latar belakang parallax
+            farBuildings.forEach(b => {
+                b.x -= gameSpeed * 0.16 * dt;
+                if (b.x + b.w < 0) {
+                    const maxX = Math.max(...farBuildings.map(item => item.x + item.w));
+                    b.x = maxX + 8;
+                }
+            });
+
+            nearBuildings.forEach(b => {
+                b.x -= gameSpeed * 0.36 * dt;
+                if (b.x + b.w < 0) {
+                    const maxX = Math.max(...nearBuildings.map(item => item.x + item.w));
+                    b.x = maxX + 14;
+                }
+            });
+
+            for (let i = 0; i < roadLines.length; i++) {
+                roadLines[i] -= gameSpeed * dt;
+                if (roadLines[i] < -80) {
+                    roadLines[i] += Math.ceil((worldWidth + 200) / 120) * 120;
+                }
+            }
+
+            player.update(dt);
+
+            if (!isInvincibleBoost && distanceMeters >= nextPotionSpawnAt) {
+                spawnPotion();
+                nextPotionSpawnAt = distanceMeters + 125 + Math.random() * 65;
+            }
+
+            spawnTimer -= dt;
+            if (spawnTimer <= 0) {
+                spawnObstacle();
+                const minInterval = Math.max(0.68, 1.38 - distanceMeters * 0.0005);
+                spawnTimer = minInterval + Math.random() * 0.55;
+            }
+
+            const pBox = {
+                x: player.x + 10,
+                y: player.y + 8,
+                w: player.width - 20,
+                h: player.height - 12
+            };
+
+            // Update Ramuan
+            for (let i = potions.length - 1; i >= 0; i--) {
+                const pot = potions[i];
+                pot.x -= gameSpeed * dt;
+                pot.bobPhase += dt * 5;
+                pot.y = pot.baseY + Math.sin(pot.bobPhase) * 8;
+
+                if (
+                    pBox.x < pot.x + pot.width &&
+                    pBox.x + pBox.w > pot.x &&
+                    pBox.y < pot.y + pot.height &&
+                    pBox.y + pBox.h > pot.y
+                ) {
+                    potions.splice(i, 1);
+                    activateSpeedForceBoost();
+                    continue;
+                }
+
+                if (pot.x + pot.width < -50) {
+                    potions.splice(i, 1);
+                }
+            }
+
+            // Update Rintangan
+            for (let i = obstacles.length - 1; i >= 0; i--) {
+                const obs = obstacles[i];
+                obs.x -= gameSpeed * obs.speedMult * dt;
+
+                if (obs.type === 'HIGH_DRONE') {
+                    obs.hoverPhase += dt * 7;
+                    obs.y = obs.baseY + Math.sin(obs.hoverPhase) * 6;
+                } else if (obs.type === 'PLASMA_ORB') {
+                    obs.spin += dt * 10;
+                }
+
+                if (!obs.passed && obs.x + obs.width < player.x) {
+                    obs.passed = true;
+                    obstaclesDodged++;
+                }
+
+                const oBox = {
+                    x: obs.x + 6,
+                    y: obs.y + 6,
+                    w: obs.width - 12,
+                    h: obs.height - 10
+                };
+
+                const isColliding =
+                    pBox.x < oBox.x + oBox.w &&
+                    pBox.x + pBox.w > oBox.x &&
+                    pBox.y < oBox.y + oBox.h &&
+                    pBox.y + pBox.h > oBox.y;
+
+                if (isColliding) {
+                    if (isInvincibleBoost) {
+                        sfx.playSmash();
+                        screenShake = 6;
+                        obstaclesDodged++;
+                        spawnParticles(obs.x + obs.width / 2, obs.y + obs.height / 2, '#38bdf8', 18);
+                        spawnFloatingText(obs.x, obs.y - 10, 'HANCUR!', '#38bdf8');
+                        obstacles.splice(i, 1);
+                        continue;
+                    } else if (postBoostGraceTimer <= 0) {
+                        triggerGameOver();
+                        return;
+                    }
+                }
+
+                if (obs.x + obs.width < -60) {
+                    obstacles.splice(i, 1);
+                }
+            }
+
+            // Update Jejak Kilat, Partikel & Teks Mengambang
+            for (let i = lightningTrails.length - 1; i >= 0; i--) {
+                const t = lightningTrails[i];
+                t.life -= dt;
+                t.alpha = Math.max(0, t.life / 0.24);
+                t.startX -= gameSpeed * 0.45 * dt;
+                t.segments.forEach(seg => {
+                    seg.x -= gameSpeed * 0.45 * dt;
+                });
+                if (t.life <= 0) lightningTrails.splice(i, 1);
+            }
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const pt = particles[i];
+                pt.x += pt.vx * dt;
+                pt.y += pt.vy * dt;
+                pt.vy += 650 * dt;
+                pt.life -= dt;
+                pt.alpha = Math.max(0, pt.life * 2);
+                if (pt.life <= 0) particles.splice(i, 1);
+            }
+
+            for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                const ft = floatingTexts[i];
+                ft.y -= 55 * dt;
+                ft.life -= dt;
+                ft.alpha = Math.max(0, ft.life);
+                if (ft.life <= 0) floatingTexts.splice(i, 1);
+            }
+
+            if (screenShake > 0) {
+                screenShake = Math.max(0, screenShake - dt * 24);
+            }
+        }
+
+        // --- GAMBAR KESELURUHAN KANVAS 2D ---
+        function draw() {
+            ctx.save();
+            ctx.scale(viewScale, viewScale);
+            if (screenShake > 0) {
+                const sx = (Math.random() - 0.5) * screenShake * 2;
+                const sy = (Math.random() - 0.5) * screenShake * 2;
+                ctx.translate(sx, sy);
+            }
+
+            // Langit Malam Kota
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, groundY);
+            skyGrad.addColorStop(0, '#070b14');
+            skyGrad.addColorStop(0.55, '#111c33');
+            skyGrad.addColorStop(1, '#1e293b');
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, worldWidth, worldHeight);
+
+            // Bintang
+            stars.forEach(s => {
+                ctx.fillStyle = `rgba(255, 255, 255, ${s.alpha})`;
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Gedung Latar Jauh
+            ctx.fillStyle = '#0f172a';
+            farBuildings.forEach(b => {
+                ctx.fillRect(b.x, groundY - b.h, b.w, b.h);
+            });
+
+            // Gedung Latar Dekat
+            nearBuildings.forEach(b => {
+                ctx.fillStyle = '#162238';
+                ctx.fillRect(b.x, groundY - b.h, b.w, b.h);
+
+                ctx.fillStyle = 'rgba(250, 204, 21, 0.25)';
+                for (let wy = groundY - b.h + 14; wy < groundY - 22; wy += 22) {
+                    for (let wx = b.x + 12; wx < b.x + b.w - 16; wx += 20) {
+                        if (((wx + wy + Math.floor(b.litSeed)) % 3) !== 0) {
+                            ctx.fillRect(wx, wy, 9, 12);
+                        }
+                    }
+                }
+            });
+
+            // Jalan Aspal
+            const roadGrad = ctx.createLinearGradient(0, groundY, 0, worldHeight);
+            roadGrad.addColorStop(0, '#1e293b');
+            roadGrad.addColorStop(0.18, '#0f172a');
+            roadGrad.addColorStop(1, '#060911');
+            ctx.fillStyle = roadGrad;
+            ctx.fillRect(0, groundY, worldWidth, worldHeight - groundY);
+
+            // Garis Neon Kuning Pinggir Jalan
+            ctx.fillStyle = '#facc15';
+            ctx.fillRect(0, groundY, worldWidth, 4);
+
+            // Marka Jalan Putih
+            ctx.fillStyle = 'rgba(226, 232, 240, 0.35)';
+            roadLines.forEach(lx => {
+                ctx.fillRect(lx, groundY + 28, 56, 5);
+            });
+
+            // Jejak Petir Kilat
+            lightningTrails.forEach(t => {
+                ctx.save();
+                ctx.globalAlpha = t.alpha;
+                ctx.strokeStyle = t.isBoosted ? '#22d3ee' : '#facc15';
+                ctx.lineWidth = t.isBoosted ? 4 : 2.5;
+                ctx.beginPath();
+                ctx.moveTo(t.startX, t.startY);
+                t.segments.forEach(seg => ctx.lineTo(seg.x, seg.y));
+                ctx.stroke();
+                ctx.restore();
+            });
+
+            // Ramuan Speed Force (+100m Kebal)
+            potions.forEach(pot => {
+                ctx.save();
+                const cx = pot.x + pot.width / 2;
+                const cy = pot.y + pot.height / 2;
+
+                const glow = ctx.createRadialGradient(cx, cy, 4, cx, cy, 34);
+                glow.addColorStop(0, 'rgba(34, 211, 238, 0.75)');
+                glow.addColorStop(1, 'rgba(34, 211, 238, 0)');
+                ctx.fillStyle = glow;
+                ctx.beginPath();
+                ctx.arc(cx, cy, 34, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Botol ramuan
+                ctx.fillStyle = '#06b6d4';
+                ctx.beginPath();
+                ctx.arc(cx, cy + 4, 14, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.fillStyle = '#facc15';
+                ctx.fillRect(cx - 5, cy - 15, 10, 6);
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('⚡', cx, cy + 8);
+                ctx.restore();
+            });
+
+            // Rintangan
+            obstacles.forEach(obs => {
+                ctx.save();
+                if (obs.type === 'LOW_BARRIER') {
+                    ctx.fillStyle = '#dc2626';
+                    ctx.beginPath();
+                    ctx.roundRect(obs.x, obs.y, obs.width, obs.height, 8);
+                    ctx.fill();
+                    ctx.strokeStyle = '#facc15';
+                    ctx.lineWidth = 2.5;
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#facc15';
+                    ctx.fillRect(obs.x + 4, obs.y + 12, obs.width - 8, 8);
+                } else if (obs.type === 'TALL_PYLON') {
+                    ctx.fillStyle = '#7f1d1d';
+                    ctx.beginPath();
+                    ctx.roundRect(obs.x, obs.y, obs.width, obs.height, 8);
+                    ctx.fill();
+                    ctx.strokeStyle = '#38bdf8';
+                    ctx.lineWidth = 2.5;
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.fillRect(obs.x + 12, obs.y + 12, obs.width - 24, obs.height - 24);
+                } else if (obs.type === 'HIGH_DRONE') {
+                    const cx = obs.x + obs.width / 2;
+                    const cy = obs.y + obs.height / 2;
+
+                    // Pancaran laser ke bawah sebagai tanda harus Slide
+                    ctx.fillStyle = 'rgba(244, 63, 94, 0.16)';
+                    ctx.fillRect(obs.x + 12, obs.y + obs.height, obs.width - 24, groundY - (obs.y + obs.height));
+
+                    ctx.fillStyle = '#334155';
+                    ctx.beginPath();
+                    ctx.ellipse(cx, cy, obs.width / 2, obs.height / 2, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#f43f5e';
+                    ctx.lineWidth = 2.5;
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#f43f5e';
+                    ctx.beginPath();
+                    ctx.arc(obs.x + 12, cy, 6, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (obs.type === 'PLASMA_ORB') {
+                    const cx = obs.x + obs.width / 2;
+                    const cy = obs.y + obs.height / 2;
+                    ctx.translate(cx, cy);
+                    ctx.rotate(obs.spin);
+
+                    ctx.fillStyle = '#0284c7';
+                    ctx.beginPath();
+                    ctx.arc(0, 0, obs.width / 2, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#7dd3fc';
+                    ctx.lineWidth = 3;
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#e0f2fe';
+                    ctx.fillRect(-10, -3, 20, 6);
+                    ctx.fillRect(-3, -10, 6, 20);
+                }
+                ctx.restore();
+            });
+
+            // Gambar Pemain (Arjuna atau Tiara)
+            if (gameState !== 'START') {
+                player.draw();
+            }
+
+            // Gambar Karakter Mami Membawa Raket saat Cutscene Menabrak!
+            if (gameState === 'MAMI_BONK' && mamiCutscene.active) {
+                ctx.save();
+                // Bayangan Mami
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
+                ctx.beginPath();
+                ctx.ellipse(mamiCutscene.x, groundY + 3, 26, 6, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.translate(mamiCutscene.x, groundY);
+                ctx.scale(1.12, 1.12);
+
+                const isSwinging = mamiCutscene.phase === 'BONKING';
+                let swingAngle = -0.5;
+                if (isSwinging) {
+                    const cycleDur = 0.34;
+                    const localPhase = (mamiCutscene.swingTimer % cycleDur) / cycleDur;
+                    // Angkat raket ke atas lalu pukul ke depan-bawah!
+                    swingAngle = localPhase < 0.45
+                        ? -2.25 + (localPhase / 0.45) * 0.25
+                        : -2.0 + ((localPhase - 0.45) / 0.55) * 1.95;
+                }
+
+                drawMamiArtwork(ctx, {
+                    runPhase: mamiCutscene.runCycle,
+                    isSwinging,
+                    swingAngle
+                });
+                ctx.restore();
+            }
+
+            // Partikel & Teks Efek Komik
+            particles.forEach(pt => {
+                ctx.save();
+                ctx.globalAlpha = pt.alpha;
+                ctx.fillStyle = pt.color;
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+
+            floatingTexts.forEach(ft => {
+                ctx.save();
+                ctx.globalAlpha = ft.alpha;
+                ctx.font = 'bold 20px Bangers, cursive';
+                ctx.fillStyle = ft.color;
+                ctx.strokeStyle = '#090d16';
+                ctx.lineWidth = 3;
+                ctx.textAlign = 'center';
+                ctx.strokeText(ft.text, ft.x, ft.y);
+                ctx.fillText(ft.text, ft.x, ft.y);
+                ctx.restore();
+            });
+
+            ctx.restore();
+        }
+
+        // --- KONTROL ALUR GAME ---
+        function isTouchDevice() {
+            return ('ontouchstart' in window) ||
+                (navigator.maxTouchPoints > 0) ||
+                window.matchMedia('(pointer: coarse)').matches ||
+                window.innerWidth <= 1024;
+        }
+
+        function updateTouchControlsVisibility() {
+            if (gameState === 'PLAYING' && isTouchDevice()) {
+                touchControls.classList.remove('hidden');
+            } else {
+                touchControls.classList.add('hidden');
+            }
+        }
+
+        function startGame() {
+            sfx.init();
+            resizeCanvas();
+            initBackground();
+
+            gameState = 'PLAYING';
+            distanceMeters = 0;
+            obstaclesDodged = 0;
+            baseSpeed = 480;
+            gameSpeed = 480;
+            spawnTimer = 1.0;
+            screenShake = 0;
+
+            isInvincibleBoost = false;
+            boostMetersRemaining = 0;
+            postBoostGraceTimer = 0;
+            nextPotionSpawnAt = 75;
+
+            keys.ArrowUp = false;
+            keys.ArrowDown = false;
+
+            obstacles = [];
+            potions = [];
+            lightningTrails = [];
+            particles = [];
+            floatingTexts = [];
+
+            mamiCutscene.active = false;
+            mamiCutscene.squashFactor = 1;
+
+            player.reset();
+
+            const runnerName = selectedCharacter === 'ARJUNA' ? 'Arjuna' : 'Tiara';
+            activeCharTag.textContent = `${runnerName} • Jarak`;
+            distanceDisplay.textContent = '0 m';
+            dodgedDisplay.textContent = '0';
+            potionStatusBadge.classList.add('hidden');
+
+            startScreen.classList.add('hidden');
+            gameOverScreen.classList.add('hidden');
+            hud.classList.remove('hidden');
+            updateTouchControlsVisibility();
+
+            lastTime = performance.now();
+        }
+
+        function triggerGameOver() {
+            gameState = 'MAMI_BONK';
+            screenShake = 10;
+            sfx.playCrash();
+            spawnParticles(player.x + player.width / 2, player.y + player.height / 2, '#ef4444', 22);
+
+            player.height = player.normalHeight;
+            player.y = groundY - player.height;
+            player.vy = 0;
+            player.isGrounded = true;
+            player.isSliding = false;
+
+            mamiCutscene.active = true;
+            mamiCutscene.phase = 'RUN_IN';
+            mamiCutscene.x = -90;
+            mamiCutscene.runCycle = 0;
+            mamiCutscene.swingTimer = 0;
+            mamiCutscene.bonkCount = 0;
+            mamiCutscene.squashFactor = 1;
+
+            potionStatusBadge.classList.add('hidden');
+            updateTouchControlsVisibility();
+        }
+
+        function finalizeGameOverUI() {
+            gameState = 'GAMEOVER';
+
+            const finalDist = Math.floor(distanceMeters);
+            const runnerName = selectedCharacter === 'ARJUNA' ? 'Arjuna' : 'Tiara';
+            gameOverRunnerLabel.textContent = `${runnerName} Menabrak & Kena Raket Mami!`;
+            finalDistance.textContent = `${finalDist} m`;
+            finalDodged.textContent = obstaclesDodged;
+
+            if (finalDist > highScoreMeters) {
+                highScoreMeters = finalDist;
+                localStorage.setItem('speedster_high_distance', String(highScoreMeters));
+                highScoreDisplay.textContent = `${highScoreMeters} m`;
+                newRecordBadge.classList.remove('hidden');
+            } else {
+                newRecordBadge.classList.add('hidden');
+            }
+
+            finalHighScore.textContent = `${highScoreMeters} m`;
+            gameOverScreen.classList.remove('hidden');
+        }
+
+        function gameLoop(timestamp) {
+            const dt = Math.min(0.05, (timestamp - lastTime) / 1000);
+            lastTime = timestamp;
+
+            update(dt);
+            draw();
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        // --- EVENT LISTENER KEYBOARD & SENTUH ---
+        window.addEventListener('keydown', (e) => {
+            if (e.code === 'ArrowUp') {
+                e.preventDefault();
+                if (gameState === 'PLAYING' && !keys.ArrowUp) {
+                    player.jump();
+                }
+                keys.ArrowUp = true;
+            } else if (e.code === 'ArrowDown') {
+                e.preventDefault();
+                keys.ArrowDown = true;
+                if (gameState === 'PLAYING') {
+                    player.startSlide();
+                }
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            if (e.code === 'ArrowUp') {
+                keys.ArrowUp = false;
+            } else if (e.code === 'ArrowDown') {
+                keys.ArrowDown = false;
+                if (gameState === 'PLAYING') {
+                    player.stopSlide();
+                }
+            }
+        });
+
+        // Kontrol Sentuh Kiri (Arrow Atas) & Kanan (Arrow Bawah)
+        const touchUpBtn = document.getElementById('touchUp');
+        const touchDownBtn = document.getElementById('touchDown');
+
+        const handleJumpPress = (e) => {
+            if (e && e.cancelable) e.preventDefault();
+            sfx.init();
+            if (gameState === 'PLAYING') {
+                player.jump();
+            }
+        };
+
+        const handleSlidePress = (e) => {
+            if (e && e.cancelable) e.preventDefault();
+            sfx.init();
+            keys.ArrowDown = true;
+            if (gameState === 'PLAYING') {
+                player.startSlide();
+            }
+        };
+
+        const releaseTouchDown = (e) => {
+            if (e && e.cancelable) e.preventDefault();
+            keys.ArrowDown = false;
+            if (gameState === 'PLAYING') {
+                player.stopSlide();
+            }
+        };
+
+        touchUpBtn.addEventListener('pointerdown', handleJumpPress);
+        touchUpBtn.addEventListener('touchstart', handleJumpPress, { passive: false });
+
+        touchDownBtn.addEventListener('pointerdown', handleSlidePress);
+        touchDownBtn.addEventListener('touchstart', handleSlidePress, { passive: false });
+        touchDownBtn.addEventListener('pointerup', releaseTouchDown);
+        touchDownBtn.addEventListener('touchend', releaseTouchDown, { passive: false });
+        touchDownBtn.addEventListener('pointercancel', releaseTouchDown);
+        touchDownBtn.addEventListener('touchcancel', releaseTouchDown);
+        touchDownBtn.addEventListener('pointerleave', releaseTouchDown);
+
+        // Gestur Swipe Atas/Bawah & Ketuk Layar Smartphone
+        let touchStartY = null;
+        let touchMoved = false;
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.touches.length > 0) {
+                touchStartY = e.touches[0].clientY;
+                touchMoved = false;
+            }
+        }, { passive: true });
+
+        canvas.addEventListener('touchmove', (e) => {
+            if (touchStartY === null || gameState !== 'PLAYING') return;
+            const currentY = e.touches[0].clientY;
+            const diffY = currentY - touchStartY;
+
+            if (diffY < -24) {
+                touchMoved = true;
+                player.jump();
+                touchStartY = null;
+            } else if (diffY > 24) {
+                touchMoved = true;
+                keys.ArrowDown = true;
+                player.startSlide();
+                setTimeout(() => {
+                    keys.ArrowDown = false;
+                    player.stopSlide();
+                }, 420);
+                touchStartY = null;
+            }
+        }, { passive: true });
+
+        canvas.addEventListener('touchend', () => {
+            if (!touchMoved && touchStartY !== null && gameState === 'PLAYING') {
+                player.jump();
+            }
+            touchStartY = null;
+            touchMoved = false;
+        }, { passive: true });
+
+        // Tombol UI
+        function showDownloadMessage(msg) {
+            downloadToast.textContent = msg;
+            downloadToast.classList.remove('hidden');
+            setTimeout(() => {
+                downloadToast.classList.add('hidden');
+            }, 4000);
+        }
+
+        function getCleanStandaloneHtml() {
+            const clone = document.documentElement.cloneNode(true);
+            const toastInClone = clone.querySelector('#downloadToast');
+            if (toastInClone) toastInClone.classList.add('hidden');
+            return '<!DOCTYPE html>\n' + clone.outerHTML;
+        }
+
+        function getPwaManifestJson() {
+            const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='108' fill='%23090d16'/%3E%3Ccircle cx='256' cy='256' r='198' fill='%23dc2626' stroke='%23facc15' stroke-width='26'/%3E%3Cpath d='M288 102L166 278h90l-32 132 128-180h-90l26-128z' fill='%23facc15'/%3E%3C/svg%3E";
+            return JSON.stringify({
+                name: "Speedster Run - Arjuna & Tiara",
+                short_name: "Speedster Run",
+                description: "Game endless runner 2D Arjuna & Tiara menghindari rintangan serta dikejar raket Mami!",
+                start_url: "./index.html",
+                scope: "./",
+                display: "standalone",
+                orientation: "landscape",
+                background_color: "#090d16",
+                theme_color: "#090d16",
+                icons: [
+                    {
+                        src: iconSvg,
+                        sizes: "192x192",
+                        type: "image/svg+xml",
+                        purpose: "any maskable"
+                    },
+                    {
+                        src: iconSvg,
+                        sizes: "512x512",
+                        type: "image/svg+xml",
+                        purpose: "any maskable"
+                    }
+                ]
+            }, null, 2);
+        }
+
+        function getPwaServiceWorkerJs() {
+            return `const CACHE_NAME = 'speedster-run-pwa-v1';
+const ASSETS_TO_CACHE = [
+  './',
+  './index.html',
+  './manifest.json'
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS_TO_CACHE))
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    )
+  );
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+  event.respondWith(
+    caches.match(event.request).then((cachedResponse) => {
+      if (cachedResponse) {
+        return cachedResponse;
+      }
+      return fetch(event.request)
+        .then((networkResponse) => {
+          if (networkResponse && networkResponse.status === 200) {
+            const responseClone = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put(event.request, responseClone);
+            });
+          }
+          return networkResponse;
+        })
+        .catch(() => caches.match('./index.html'));
+    })
+  );
+});
+`;
+        }
+
+        function triggerBlobDownload(filename, content, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+        }
+
+        startBtn.addEventListener('click', startGame);
+        downloadPwaBtn.addEventListener('click', () => {
+            try {
+                triggerBlobDownload('index.html', getCleanStandaloneHtml(), 'text/html;charset=utf-8');
+                setTimeout(() => {
+                    triggerBlobDownload('manifest.json', getPwaManifestJson(), 'application/manifest+json;charset=utf-8');
+                }, 250);
+                setTimeout(() => {
+                    triggerBlobDownload('sw.js', getPwaServiceWorkerJs(), 'application/javascript;charset=utf-8');
+                }, 500);
+                showDownloadMessage('✅ 3 File PWA (index.html, manifest.json, sw.js) diunduh! Unggah ketiganya ke GitHub.');
+            } catch (err) {
+                console.error('Gagal mengunduh paket PWA:', err);
+                showDownloadMessage('⚠️ Klik tombol SALIN KODE jika unduhan diblokir pratinjau.');
+            }
+        });
+
+        copyHtmlBtn.addEventListener('click', () => {
+            try {
+                const htmlSource = getCleanStandaloneHtml();
+                const tempArea = document.createElement('textarea');
+                tempArea.value = htmlSource;
+                tempArea.style.position = 'fixed';
+                tempArea.style.opacity = '0';
+                document.body.appendChild(tempArea);
+                tempArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(tempArea);
+                showDownloadMessage('📋 Kode index.html PWA disalin! Tempel ke repositori GitHub Anda.');
+            } catch (err) {
+                console.error('Gagal menyalin kode:', err);
+            }
+        });
+        restartBtn.addEventListener('click', startGame);
+        changeCharBtn.addEventListener('click', () => {
+            mamiCutscene.active = false;
+            gameState = 'START';
+            gameOverScreen.classList.add('hidden');
+            hud.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+            updateTouchControlsVisibility();
+        });
+        muteBtn.addEventListener('click', () => {
+            sfx.init();
+            sfx.toggleMute();
+        });
+
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            initBackground();
+            updateTouchControlsVisibility();
+        });
+
+        window.onload = function () {
+            resizeCanvas();
+            initBackground();
+            if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            }
+            lastTime = performance.now();
+            requestAnimationFrame(gameLoop);
+        };
+    </script>
+
+</body></html>
